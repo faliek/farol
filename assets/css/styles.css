@@ -1,0 +1,101 @@
+/* FAROL · Home
+   Layout: coluna única de até 480 px, replicando o frame mobile de 402 px do Figma
+   (margens de 20 px, grade de 2 colunas com 10 px de respiro). */
+
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --muted: #666;
+  --placeholder: #1a1a1a;
+  --line: #333;
+  --chip-selected: #b8b8b8;
+  --font: "Funnel Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gutter: 20px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+/* Corta o espaço extra do texto até a altura das maiúsculas, como o Figma mede. */
+.t { display: block; text-box: trim-both cap alphabetic; }
+
+.app { max-width: 480px; margin: 0 auto; }
+
+/* Cabeçalho */
+.bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px max(var(--gutter), env(safe-area-inset-right, 0px)) 23px max(var(--gutter), env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--line);
+}
+.logo { display: block; height: 16px; line-height: 0; }
+.logo img { display: block; }
+.bag { position: relative; height: 16px; line-height: 1.2; font-size: 16px; display: flex; align-items: center; }
+.bag::before { content: ""; position: absolute; inset: -14px -10px; }
+
+/* Introdução */
+.intro { padding: 48px max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)); }
+h1 { font-size: 24px; font-weight: 400; line-height: 1.28; }
+.sub { margin-top: 16px; font-size: 16px; line-height: 21px; color: var(--muted); }
+
+/* Grade de produtos */
+.grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 40px;
+  margin: 56px 0 70.9px;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
+}
+.card { min-width: 0; }
+.photo { aspect-ratio: 176 / 220; background: var(--placeholder); overflow: hidden; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.name { margin-top: 12px; font-size: 16px; font-weight: 400; line-height: 1.2; }
+.brand { margin-top: 8px; font-size: 14px; line-height: 1.2; color: var(--muted); }
+.rule { height: 1px; margin-top: 13px; background: var(--line); }
+.price { margin-top: 16px; font-size: 18px; line-height: 1.28; white-space: nowrap; }
+.price .u { font-size: 12px; color: var(--muted); }
+
+/* Chips de volume */
+.chips { margin-top: 19.6px; display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; gap: 2px; }
+.chip {
+  position: relative; height: 22px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 1000px;
+  font-size: 12px; line-height: 1.2; white-space: nowrap;
+}
+.chip::before { content: ""; position: absolute; inset: -2px -1px; }
+/* Larguras fixas do Figma (41, 48 e 54 px), para os chips não "pularem" ao trocar o peso da fonte. */
+.chip { min-width: 41px; }
+.chip[data-vol="10"] { min-width: 48px; }
+.chip[data-vol="frasco"] { min-width: 54px; }
+.chip-text { display: inline-grid; }
+.chip-text > * { grid-area: 1 / 1; display: block; text-box: trim-both cap alphabetic; }
+.chip-text .ghost { visibility: hidden; font-weight: 600; }
+.chip[aria-checked="true"] { background: var(--bg); border-color: var(--chip-selected); font-weight: 600; }
+
+/* Rodapé */
+.foot {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 24px max(var(--gutter), env(safe-area-inset-right, 0px)) 24px max(var(--gutter), env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--line);
+  font-size: 16px; line-height: 1.2;
+}
+.foot img { display: block; flex: none; }
