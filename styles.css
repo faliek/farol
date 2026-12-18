@@ -2,7 +2,7 @@
   --preto: #000;
   --branco: #fff;
   --cinza-texto: #666;
-  --cinza-borda: #333;
+  --cinza-borda: #2e2e2e;
   --cinza-img: #1a1a1a;
   --cinza-botao: #ccc;
   --destaque: #b8b8b8;
@@ -68,6 +68,10 @@ main {
 
 /* Cabeçalho */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--preto);
   min-height: 64px;
   padding: 12px 20px;
   gap: 12px;
@@ -97,7 +101,7 @@ main {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.2;
 }
 
