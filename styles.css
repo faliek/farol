@@ -1,30 +1,31 @@
 :root {
-  --preto: #000;
-  --branco: #fff;
-  --cinza-texto: #666;
-  --cinza-borda: #2e2e2e;
-  --cinza-img: #1a1a1a;
-  --cinza-botao: #ccc;
-  --destaque: #b8b8b8;
+  --black: #000;
+  --white: #fff;
+  --text-muted: #666;
+  --border-color: #2e2e2e;
+  --placeholder-bg: #1a1a1a;
+  --button-bg: #ccc;
+  --pill-active-bg: #242424;
+  --pill-active-border: #8f8f8f;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  /* -1% do Figma. Em `*` para calcular em cada elemento (herdar de body travaria o valor em px) */
+  /* -1% tracking from Figma; set on `*` so each element computes its own em */
   letter-spacing: -0.01em;
 }
 
 html {
-  background: var(--preto);
+  background: var(--black);
 }
 
 body {
   font-family: "Funnel Sans", system-ui, sans-serif;
   font-weight: 400;
-  color: var(--branco);
-  background: var(--preto);
+  color: var(--white);
+  background: var(--black);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -32,8 +33,8 @@ h1 {
   font-weight: 400;
 }
 
-/* Texto cortado na altura das maiúsculas (como o text-box-trim do Figma) */
-h1, p, span, a, button, .card-preco, .label {
+/* Cap-height to alphabetic baseline trim (matches Figma vertical trim) */
+h1, p, span, a, button, .card-price, .pill {
   text-box: trim-both cap alphabetic;
 }
 
@@ -50,7 +51,11 @@ button {
   cursor: pointer;
 }
 
-/* Coluna única no formato mobile (cobre todos os celulares; no desktop fica centralizada). */
+[hidden] {
+  display: none !important;
+}
+
+/* Single mobile-first column, centered on desktop */
 .app {
   width: 100%;
   max-width: 480px;
@@ -66,17 +71,17 @@ main {
   padding: 0 20px;
 }
 
-/* Cabeçalho */
+/* Header */
 .header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--preto);
+  background: var(--black);
   min-height: 64px;
   padding: 12px 20px;
   gap: 12px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--cinza-borda);
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -88,16 +93,16 @@ main {
   height: 16px;
 }
 
-.header .sacola {
+.header .bag-toggle {
   font-size: 16px;
   line-height: 1.2;
 }
 
-/* Rodapé */
+/* Footer */
 .footer {
   padding: 24px 20px;
   gap: 12px;
-  border-top: 1px solid var(--cinza-borda);
+  border-top: 1px solid var(--border-color);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -105,29 +110,34 @@ main {
   line-height: 1.2;
 }
 
+.footer a {
+  flex: none;
+  display: block;
+}
+
 .footer img {
   flex: none;
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 
-/* Imagem placeholder */
-.img-ph {
-  background: var(--cinza-img);
+/* Image placeholder */
+.image-placeholder {
+  background: var(--placeholder-bg);
 }
 
-/* Pílulas de tamanho */
-.labels {
+/* Size pills */
+.pills {
   display: flex;
   flex-wrap: wrap;
 }
 
-.label {
+.pill {
   display: inline-block;
   text-align: center;
-  /* Stroke "inside" como no Figma: não ocupa espaço no layout */
-  --stroke: var(--cinza-borda);
+  /* Inside 1px stroke (matches Figma inside stroke without affecting layout box) */
+  --stroke: var(--border-color);
   box-shadow: inset 0 0 0 1px var(--stroke);
   border-radius: 999px;
   background: transparent;
@@ -135,11 +145,13 @@ main {
   text-box: trim-both cap alphabetic;
 }
 
-.label.ativo {
-  font-weight: 600;
+.pill.active {
+  font-weight: 400;
+  background: var(--pill-active-bg);
+  --stroke: var(--pill-active-border);
 }
 
-/* Botões grandes */
+/* Action buttons */
 .btn {
   display: flex;
   align-items: center;
@@ -154,18 +166,25 @@ main {
   text-align: center;
 }
 
-.btn-claro {
-  background: var(--cinza-botao);
-  color: var(--preto);
+.btn img {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
-.btn-contorno {
-  border: 1px solid var(--cinza-borda);
-  color: var(--branco);
+.btn-primary {
+  background: var(--button-bg);
+  color: var(--black);
+}
+
+.btn-outline {
+  border: 1px solid var(--border-color);
+  color: var(--white);
 }
 
 /* ---------- Home ---------- */
-.home-titulo {
+.home-title {
   margin-top: 48px;
   width: 100%;
   max-width: 259px;
@@ -174,15 +193,15 @@ main {
   overflow-wrap: break-word;
 }
 
-.home-sub {
+.home-subtitle {
   margin-top: 16px;
   font-size: 16px;
   line-height: 1.28;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
   overflow-wrap: break-word;
 }
 
-.grid {
+.product-grid {
   margin-top: 56.7px;
   margin-bottom: 71px;
   display: grid;
@@ -196,202 +215,230 @@ main {
   padding-bottom: 3.8px;
 }
 
-.card .img-ph {
+.card-link {
+  display: block;
+}
+
+.card .image-placeholder {
   display: block;
   width: 100%;
   aspect-ratio: 176 / 220;
 }
 
-.card-nome {
+.card-name {
   display: block;
   margin-top: 12px;
   font-size: 16px;
   line-height: 1.2;
 }
 
-.card-marca {
+.card-brand {
   display: block;
-  margin-top: 8.2px;
+  margin-top: 10px;
   font-size: 14px;
   line-height: 1.2;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.card-linha {
-  margin-top: 12.5px;
-  border-top: 1px solid var(--cinza-borda);
+.card-divider {
+  margin-top: 14px;
+  border-top: 1px solid var(--border-color);
 }
 
-.card-preco {
-  margin-top: 16px;
+.card-price {
+  margin-top: 14px;
   font-size: 18px;
   line-height: 1.28;
 }
 
-.card-preco small {
+.card-price small {
   font-size: 12px;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.card .labels-linha {
+.card .pills-row {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 2px;
 }
 
-.card .labels {
+.card .pills {
   flex-direction: column;
   flex-wrap: nowrap;
-  margin-top: 19.9px;
+  margin-top: 16px;
   gap: 4px 2px;
 }
 
-.card .label {
+.card .pill {
   padding: 6px 8px;
   font-size: 12px;
 }
 
-.card .label.ativo {
-  --stroke: var(--destaque);
+.card-add {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--white);
 }
 
-/* ---------- Produto ---------- */
-.produto .img-ph {
+/* ---------- Product ---------- */
+.product .image-placeholder {
   margin-top: 32px;
   width: 100%;
   aspect-ratio: 362 / 452.5;
 }
 
-.produto-nome {
+.product-name {
   margin-top: 14px;
   font-size: 20px;
   line-height: 1.28;
 }
 
-.produto-marca {
+.product-brand {
   margin-top: 12.5px;
   font-size: 16px;
   line-height: 1.28;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.produto-linha {
+.product-divider {
   margin-top: 19.2px;
-  border-top: 1px solid var(--cinza-borda);
+  border-top: 1px solid var(--border-color);
 }
 
-.produto-preco {
+.product-price {
   margin-top: 24px;
   font-size: 24px;
   line-height: 1.28;
 }
 
-.produto-rende {
+.product-yield {
   margin-top: 13.8px;
   font-size: 16px;
   line-height: 1.28;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.produto .labels {
+.product .pills {
   margin-top: 16.2px;
   gap: 6px 4px;
 }
 
-.produto .label {
+.product .pill {
   padding: 6px 10px;
   font-size: 16px;
 }
 
-.produto .label.ativo {
-  --stroke: var(--cinza-botao);
-}
-
-.produto .btn {
+.product .btn {
   margin-top: 34.9px;
   margin-bottom: 55px;
 }
 
-/* ---------- Carrinho ---------- */
-.carrinho-titulo {
+/* ---------- Bag Drawer ---------- */
+body.bag-open {
+  overflow: hidden;
+}
+
+.bag-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--black);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+main.bag-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.bag-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.bag-title {
   margin-top: 48px;
   font-size: 24px;
   line-height: 1.28;
 }
 
-.lista {
+.bag-list {
   margin-top: 22.8px;
-  border-top: 1px solid var(--cinza-borda);
+  border-top: 1px solid var(--border-color);
 }
 
-.item {
+.bag-item {
   display: flex;
   align-items: flex-start;
   gap: 20px;
   padding: 24px 0 23px;
-  border-bottom: 1px solid var(--cinza-borda);
+  border-bottom: 1px solid var(--border-color);
 }
 
-.item .img-ph {
+.bag-item .image-placeholder {
   flex: none;
   width: 71px;
   height: 72px;
 }
 
-.item-corpo {
+.bag-item-body {
   flex: 1;
   min-width: 0;
 }
 
-.item-nome {
+.bag-item-name {
   font-size: 16px;
   line-height: 1.28;
   overflow-wrap: break-word;
 }
 
-.item-nome + .item-info {
+.bag-item-name + .bag-item-meta {
   margin-top: 10.2px;
 }
 
-.item-info + .item-info {
+.bag-item-meta + .bag-item-meta {
   margin-top: 7.5px;
 }
 
-.item-info {
+.bag-item-meta {
   font-size: 14px;
   line-height: 1.28;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.item-remover {
+.bag-item-remove {
   flex: none;
   font-size: 14px;
   line-height: 1.28;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.linha-info {
+.bag-summary-row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   min-height: 60px;
   padding: 24px 0 18px;
   align-items: flex-start;
-  border-bottom: 1px solid var(--cinza-borda);
+  border-bottom: 1px solid var(--border-color);
   font-size: 18px;
   line-height: 1.2;
 }
 
-.linha-info span:last-child {
+.bag-summary-row span:last-child {
   text-align: right;
 }
 
-.linha-info span:first-child {
+.bag-summary-row span:first-child {
   font-size: 16px;
-  color: var(--cinza-texto);
+  color: var(--text-muted);
 }
 
-.acoes {
+.bag-actions {
   margin-top: 48px;
   margin-bottom: 107px;
   display: flex;
@@ -399,40 +446,58 @@ main {
   gap: 16px;
 }
 
-.btn img {
-  flex: none;
-  display: block;
-  width: 18px;
-  height: 18px;
+/* Visual feedback when adding an item: illuminates top and bottom dividers */
+.bag-item-highlight {
+  position: relative;
+}
+
+.bag-item-highlight::before,
+.bag-item-highlight::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--white);
+  pointer-events: none;
+  opacity: 0;
+  animation: highlight-divider 1.3s ease-out forwards;
+}
+
+.bag-item-highlight::before {
+  top: -1px;
+}
+
+.bag-item-highlight::after {
+  bottom: -1px;
+}
+
+@keyframes highlight-divider {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (max-width: 280px) {
-  .grid {
+  .product-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .item {
+  .bag-item {
     flex-wrap: wrap;
     row-gap: 12px;
   }
 
-  .item-remover {
+  .bag-item-remove {
     margin-left: 91px;
   }
-}
-
-/* Carrinho vazio */
-.vazio {
-  flex: 1;
-  display: flex;
-  align-items: center;
-}
-
-main.main-carrinho {
-  display: flex;
-  flex-direction: column;
-}
-
-[hidden] {
-  display: none !important;
 }

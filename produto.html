@@ -4,82 +4,83 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FAROL — Produto</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="transicoes.css">
 </head>
 <body>
   <div class="app">
     <header class="header">
       <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72.353" height="16"></a>
-      <a class="sacola" id="sacola-link" href="carrinho.html">Sacola</a>
+      <button class="bag-toggle" id="bag-button" type="button">Sacola</button>
     </header>
 
-    <main class="produto">
-      <div class="img-ph"></div>
-      <h1 class="produto-nome" id="nome"></h1>
-      <p class="produto-marca" id="marca"></p>
-      <div class="produto-linha"></div>
-      <p class="produto-preco" id="preco"></p>
-      <p class="produto-rende" id="rende"></p>
-      <div class="labels" id="labels"></div>
-      <button class="btn btn-claro" id="adicionar" type="button">Adicionar a sacola</button>
+    <main class="product">
+      <div class="image-placeholder"></div>
+      <h1 class="product-name" id="product-name"></h1>
+      <p class="product-brand" id="product-brand"></p>
+      <div class="product-divider"></div>
+      <p class="product-price" id="product-price"></p>
+      <p class="product-yield" id="product-yield"></p>
+      <div class="pills" id="pills"></div>
+      <button class="btn btn-primary" id="add-to-bag" type="button">Adicionar a sacola</button>
     </main>
 
     <footer class="footer">
       <span>Pedidos exclusivos p/ Goiânia, GO.</span>
-      <img src="assets/simbolo.svg" alt="" width="14" height="14">
+      <a href="index.html" aria-label="FAROL — Início"><img src="assets/symbol.svg" alt="" width="12" height="12"></a>
     </footer>
   </div>
 
-  <script src="produtos.js"></script>
+  <script src="products.js"></script>
   <script src="app.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const produto = PRODUTOS[params.get("id")] || PRODUTOS["bossa"];
-    let tamanho = TAMANHOS.includes(params.get("tam")) ? params.get("tam") : TAMANHOS[0];
+    const product = PRODUCTS[params.get("id")] || PRODUCTS["bossa"];
+    let selectedSize = SIZES.includes(params.get("tam")) ? params.get("tam") : SIZES[0];
 
-    document.title = `FAROL — ${produto.nome}`;
-    document.getElementById("nome").textContent = produto.nome;
-    document.getElementById("marca").textContent = produto.marca;
+    document.title = `FAROL — ${product.name}`;
+    document.getElementById("product-name").textContent = product.name;
+    document.getElementById("product-brand").textContent = product.brand;
 
-    const labelsEl = document.getElementById("labels");
+    const pillsEl = document.getElementById("pills");
 
-    function atualizar() {
-      const preco = produto.precos[tamanho];
-      document.getElementById("preco").textContent = preco === null ? "Sob consulta" : formatarPreco(preco);
+    function updateProductView() {
+      const price = product.prices[selectedSize];
+      document.getElementById("product-price").textContent = price === null ? "Sob consulta" : formatPrice(price);
 
-      const ml = parseInt(tamanho, 10);
-      document.getElementById("rende").textContent = tamanho === "Frasco"
+      const ml = parseInt(selectedSize, 10);
+      document.getElementById("product-yield").textContent = selectedSize === "Frasco"
         ? "Frasco original lacrado."
         : `Rende de ${Math.round(ml * 12.5)} a ${ml * 15} borrifadas.`;
 
-      labelsEl.querySelectorAll(".label").forEach((b) => {
-        b.classList.toggle("ativo", b.dataset.tam === tamanho);
+      pillsEl.querySelectorAll(".pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.size === selectedSize);
       });
     }
 
-    TAMANHOS.forEach((t) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "label";
-      b.dataset.tam = t;
-      b.textContent = t === "Frasco" ? "Frasco original" : t;
-      b.addEventListener("click", () => {
-        tamanho = t;
-        atualizar();
+    SIZES.forEach((size) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill";
+      btn.dataset.size = size;
+      btn.textContent = size === "Frasco" ? "Frasco original" : size;
+      btn.addEventListener("click", () => {
+        selectedSize = size;
+        updateProductView();
       });
-      labelsEl.appendChild(b);
+      pillsEl.appendChild(btn);
     });
 
-    document.getElementById("adicionar").addEventListener("click", () => {
-      adicionarAoCarrinho(produto.id, tamanho);
-      atualizarContadorSacola();
+    document.getElementById("add-to-bag").addEventListener("click", () => {
+      addToCart(product.id, selectedSize);
+      updateBagCounter();
+      openBag();
     });
 
-    atualizar();
+    updateProductView();
   </script>
 </body>
 </html>
