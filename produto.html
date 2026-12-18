@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <div class="app">
@@ -26,6 +26,7 @@
       <p class="product-yield" id="product-yield"></p>
       <div class="pills" id="pills"></div>
       <button class="btn btn-primary" id="add-to-bag" type="button">Adicionar a sacola</button>
+      <a class="product-back" id="product-back" href="index.html">← Voltar</a>
     </main>
 
     <footer class="footer">
@@ -34,8 +35,8 @@
     </footer>
   </div>
 
-  <script src="products.js"></script>
-  <script src="app.js"></script>
+  <script src="products.js?v=2"></script>
+  <script src="app.js?v=2"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const product = PRODUCTS[params.get("id")] || PRODUCTS["bossa"];
@@ -78,6 +79,13 @@
       addToCart(product.id, selectedSize);
       updateBagCounter();
       openBag();
+    });
+
+    document.getElementById("product-back").addEventListener("click", (e) => {
+      if (history.length > 1 && document.referrer && document.referrer.startsWith(location.origin)) {
+        e.preventDefault();
+        history.back();
+      }
     });
 
     updateProductView();

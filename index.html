@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <div class="app">
@@ -29,8 +29,8 @@
     </footer>
   </div>
 
-  <script src="products.js"></script>
-  <script src="app.js"></script>
+  <script src="products.js?v=2"></script>
+  <script src="app.js?v=2"></script>
   <script>
     const gridEl = document.getElementById("product-grid");
 
@@ -40,8 +40,10 @@
       return `${formatPrice(price)} <small>/ ${size}</small>`;
     }
 
-    function renderCard(productId) {
+    function renderCard(entry) {
+      const productId = typeof entry === "string" ? entry : entry.id;
       const product = PRODUCTS[productId];
+      if (!product) return null;
       let selectedSize = SIZES[0];
       const card = document.createElement("article");
       card.className = "card";
@@ -101,7 +103,10 @@
       return card;
     }
 
-    HOME_CARDS.forEach((id) => gridEl.appendChild(renderCard(id)));
+    HOME_CARDS.forEach((entry) => {
+      const cardEl = renderCard(entry);
+      if (cardEl) gridEl.appendChild(cardEl);
+    });
   </script>
 </body>
 </html>

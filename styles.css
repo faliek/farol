@@ -332,7 +332,14 @@ main {
 
 .product .btn {
   margin-top: 34.9px;
-  margin-bottom: 55px;
+}
+
+.product-back {
+  display: inline-block;
+  margin-top: 32px;
+  margin-bottom: 48px;
+  font-size: 16px;
+  line-height: 1.2;
 }
 
 /* ---------- Bag Drawer ---------- */
