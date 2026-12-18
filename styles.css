@@ -367,9 +367,15 @@ main.bag-main {
   align-items: center;
 }
 
+.bag-filled {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .bag-title {
-  margin-top: 48px;
-  font-size: 24px;
+  margin-top: 24px;
+  font-size: 20px;
   line-height: 1.28;
 }
 
@@ -446,8 +452,9 @@ main.bag-main {
 }
 
 .bag-actions {
-  margin-top: 48px;
-  margin-bottom: 107px;
+  margin-top: auto;
+  padding-top: 48px;
+  margin-bottom: 24px;
   display: flex;
   flex-direction: column;
   gap: 8px;

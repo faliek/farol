@@ -132,7 +132,7 @@ function ensureBagOverlay() {
           <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar decants</a>
         </div>
 
-        <div data-bag-filled hidden>
+        <div class="bag-filled" data-bag-filled hidden>
           <h1 class="bag-title" data-bag-title>Seus decants</h1>
           <div class="bag-list" data-bag-list></div>
           <div class="bag-summary-row"><span>Entrega:</span><span>*Grátis em algumas horas</span></div>
