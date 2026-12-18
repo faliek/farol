@@ -1,0 +1,434 @@
+:root {
+  --preto: #000;
+  --branco: #fff;
+  --cinza-texto: #666;
+  --cinza-borda: #333;
+  --cinza-img: #1a1a1a;
+  --cinza-botao: #ccc;
+  --destaque: #b8b8b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  /* -1% do Figma. Em `*` para calcular em cada elemento (herdar de body travaria o valor em px) */
+  letter-spacing: -0.01em;
+}
+
+html {
+  background: var(--preto);
+}
+
+body {
+  font-family: "Funnel Sans", system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--branco);
+  background: var(--preto);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  font-weight: 400;
+}
+
+/* Texto cortado na altura das maiúsculas (como o text-box-trim do Figma) */
+h1, p, span, a, button, .card-preco, .label {
+  text-box: trim-both cap alphabetic;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Coluna única no formato mobile (cobre todos os celulares; no desktop fica centralizada). */
+.app {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  padding: 0 20px;
+}
+
+/* Cabeçalho */
+.header {
+  min-height: 64px;
+  padding: 12px 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--cinza-borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header .logo img {
+  display: block;
+  width: 72.353px;
+  height: 16px;
+}
+
+.header .sacola {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+/* Rodapé */
+.footer {
+  padding: 24px 20px;
+  gap: 12px;
+  border-top: 1px solid var(--cinza-borda);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.footer img {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* Imagem placeholder */
+.img-ph {
+  background: var(--cinza-img);
+}
+
+/* Pílulas de tamanho */
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.label {
+  display: inline-block;
+  text-align: center;
+  /* Stroke "inside" como no Figma: não ocupa espaço no layout */
+  --stroke: var(--cinza-borda);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  border-radius: 999px;
+  background: transparent;
+  line-height: 1.2;
+  text-box: trim-both cap alphabetic;
+}
+
+.label.ativo {
+  font-weight: 600;
+}
+
+/* Botões grandes */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  border-radius: 1000px;
+  font-size: 18px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.btn-claro {
+  background: var(--cinza-botao);
+  color: var(--preto);
+}
+
+.btn-contorno {
+  border: 1px solid var(--cinza-borda);
+  color: var(--branco);
+}
+
+/* ---------- Home ---------- */
+.home-titulo {
+  margin-top: 48px;
+  width: 100%;
+  max-width: 259px;
+  font-size: 24px;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+}
+
+.home-sub {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.28;
+  color: var(--cinza-texto);
+  overflow-wrap: break-word;
+}
+
+.grid {
+  margin-top: 56.7px;
+  margin-bottom: 71px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+  row-gap: 40px;
+}
+
+.card {
+  min-width: 0;
+  padding-bottom: 3.8px;
+}
+
+.card .img-ph {
+  display: block;
+  width: 100%;
+  aspect-ratio: 176 / 220;
+}
+
+.card-nome {
+  display: block;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.card-marca {
+  display: block;
+  margin-top: 8.2px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--cinza-texto);
+}
+
+.card-linha {
+  margin-top: 12.5px;
+  border-top: 1px solid var(--cinza-borda);
+}
+
+.card-preco {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.28;
+}
+
+.card-preco small {
+  font-size: 12px;
+  color: var(--cinza-texto);
+}
+
+.card .labels-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+}
+
+.card .labels {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  margin-top: 19.9px;
+  gap: 4px 2px;
+}
+
+.card .label {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.card .label.ativo {
+  --stroke: var(--destaque);
+}
+
+/* ---------- Produto ---------- */
+.produto .img-ph {
+  margin-top: 32px;
+  width: 100%;
+  aspect-ratio: 362 / 452.5;
+}
+
+.produto-nome {
+  margin-top: 14px;
+  font-size: 20px;
+  line-height: 1.28;
+}
+
+.produto-marca {
+  margin-top: 12.5px;
+  font-size: 16px;
+  line-height: 1.28;
+  color: var(--cinza-texto);
+}
+
+.produto-linha {
+  margin-top: 19.2px;
+  border-top: 1px solid var(--cinza-borda);
+}
+
+.produto-preco {
+  margin-top: 24px;
+  font-size: 24px;
+  line-height: 1.28;
+}
+
+.produto-rende {
+  margin-top: 13.8px;
+  font-size: 16px;
+  line-height: 1.28;
+  color: var(--cinza-texto);
+}
+
+.produto .labels {
+  margin-top: 16.2px;
+  gap: 6px 4px;
+}
+
+.produto .label {
+  padding: 6px 10px;
+  font-size: 16px;
+}
+
+.produto .label.ativo {
+  --stroke: var(--cinza-botao);
+}
+
+.produto .btn {
+  margin-top: 34.9px;
+  margin-bottom: 55px;
+}
+
+/* ---------- Carrinho ---------- */
+.carrinho-titulo {
+  margin-top: 48px;
+  font-size: 24px;
+  line-height: 1.28;
+}
+
+.lista {
+  margin-top: 22.8px;
+  border-top: 1px solid var(--cinza-borda);
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px 0 23px;
+  border-bottom: 1px solid var(--cinza-borda);
+}
+
+.item .img-ph {
+  flex: none;
+  width: 71px;
+  height: 72px;
+}
+
+.item-corpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-nome {
+  font-size: 16px;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+}
+
+.item-nome + .item-info {
+  margin-top: 10.2px;
+}
+
+.item-info + .item-info {
+  margin-top: 7.5px;
+}
+
+.item-info {
+  font-size: 14px;
+  line-height: 1.28;
+  color: var(--cinza-texto);
+}
+
+.item-remover {
+  flex: none;
+  font-size: 14px;
+  line-height: 1.28;
+  color: var(--cinza-texto);
+}
+
+.linha-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 24px 0 18px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--cinza-borda);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.linha-info span:last-child {
+  text-align: right;
+}
+
+.linha-info span:first-child {
+  font-size: 16px;
+  color: var(--cinza-texto);
+}
+
+.acoes {
+  margin-top: 48px;
+  margin-bottom: 107px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.btn img {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 280px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .item-remover {
+    margin-left: 91px;
+  }
+}
+
+/* Carrinho vazio */
+.vazio {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+main.main-carrinho {
+  display: flex;
+  flex-direction: column;
+}
+
+[hidden] {
+  display: none !important;
+}

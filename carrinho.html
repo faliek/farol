@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAROL — Sacola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="transicoes.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72.353" height="16"></a>
+      <a class="sacola" id="sacola-link" href="carrinho.html">Sacola</a>
+    </header>
+
+    <main class="main-carrinho">
+      <!-- Estado vazio -->
+      <div class="vazio" id="vazio" hidden>
+        <a class="btn btn-contorno" href="index.html">+ Adicionar decants</a>
+      </div>
+
+      <!-- Estado com itens -->
+      <div id="cheio" hidden>
+        <h1 class="carrinho-titulo">Seus decants</h1>
+        <div class="lista" id="lista"></div>
+        <div class="linha-info"><span>Entrega:</span><span>*Grátis em algumas horas</span></div>
+        <div class="linha-info"><span>Valor total:</span><span id="total"></span></div>
+        <div class="acoes">
+          <a class="btn btn-contorno" href="index.html">+ Adicionar decants</a>
+          <a class="btn btn-claro" id="fechar" href="#" target="_blank" rel="noopener">
+            <span>Fechar pedido no WhatsApp</span>
+            <img src="assets/whatsapp.svg" alt="" width="18" height="18">
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Pedidos exclusivos p/ Goiânia, GO.</span>
+      <img src="assets/simbolo.svg" alt="" width="14" height="14">
+    </footer>
+  </div>
+
+  <script src="produtos.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function render() {
+      const itens = lerCarrinho();
+      document.getElementById("vazio").hidden = itens.length > 0;
+      document.getElementById("cheio").hidden = itens.length === 0;
+      atualizarContadorSacola();
+      if (itens.length === 0) return;
+
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      let total = 0;
+      let temConsulta = false;
+
+      itens.forEach((i, indice) => {
+        const p = PRODUTOS[i.id];
+        const preco = p.precos[i.tamanho];
+        if (preco === null) temConsulta = true;
+        else total += preco * i.qtd;
+
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `
+          <div class="img-ph"></div>
+          <div class="item-corpo">
+            <p class="item-nome">${p.nome} - ${p.marca}</p>
+            <p class="item-info">${preco === null ? "Sob consulta" : formatarPreco(preco)} / ${i.tamanho}</p>
+            <p class="item-info">${i.qtd} unid.</p>
+          </div>
+          <button class="item-remover" type="button">Remover</button>`;
+        el.querySelector(".item-remover").addEventListener("click", () => {
+          removerDoCarrinho(indice);
+          render();
+        });
+        lista.appendChild(el);
+      });
+
+      document.getElementById("total").textContent = formatarPreco(total) + (temConsulta ? " + consulta" : "");
+      document.getElementById("fechar").href = urlWhatsApp();
+    }
+
+    render();
+  </script>
+</body>
+</html>

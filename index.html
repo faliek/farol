@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAROL — Decants de perfumes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="transicoes.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72.353" height="16"></a>
+      <a class="sacola" id="sacola-link" href="carrinho.html">Sacola</a>
+    </header>
+
+    <main>
+      <h1 class="home-titulo">Teste perfumes sem comprar o frasco inteiro.</h1>
+      <p class="home-sub">Catálogo exclusivo para consulta.<br>Os pedidos são realizados via WhatsApp.</p>
+      <section class="grid" id="grid"></section>
+    </main>
+
+    <footer class="footer">
+      <span>Pedidos exclusivos p/ Goiânia, GO.</span>
+      <img src="assets/simbolo.svg" alt="" width="14" height="14">
+    </footer>
+  </div>
+
+  <script src="produtos.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const grid = document.getElementById("grid");
+
+    function textoPreco(produto, tamanho) {
+      const preco = produto.precos[tamanho];
+      if (preco === null) return `Sob consulta <small>/ ${tamanho}</small>`;
+      return `${formatarPreco(preco)} <small>/ ${tamanho}</small>`;
+    }
+
+    function renderCard(cfg) {
+      const p = PRODUTOS[cfg.id];
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <a href="#" class="link-produto">
+          <div class="img-ph"></div>
+          <span class="card-nome">${p.nome}</span>
+          <span class="card-marca">${p.marca}</span>
+        </a>
+        <div class="card-linha"></div>
+        <div class="card-preco"></div>
+        <div class="labels"></div>`;
+
+      const linkEl = card.querySelector(".link-produto");
+      const precoEl = card.querySelector(".card-preco");
+      const labelsEl = card.querySelector(".labels");
+
+      function atualizar() {
+        precoEl.innerHTML = textoPreco(p, cfg.tamanho);
+        linkEl.href = `produto.html?id=${encodeURIComponent(p.id)}&tam=${encodeURIComponent(cfg.tamanho)}`;
+        labelsEl.querySelectorAll(".label").forEach((b) => {
+          b.classList.toggle("ativo", b.dataset.tam === cfg.tamanho);
+        });
+      }
+
+      // 3 labels por linha
+      const linhas = [];
+      for (let i = 0; i < TAMANHOS.length; i += 3) {
+        const linha = document.createElement("div");
+        linha.className = "labels-linha";
+        labelsEl.appendChild(linha);
+        linhas.push(linha);
+      }
+
+      TAMANHOS.forEach((t, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "label";
+        b.dataset.tam = t;
+        b.textContent = t;
+        b.addEventListener("click", () => {
+          cfg.tamanho = t;
+          atualizar();
+        });
+        linhas[Math.floor(i / 3)].appendChild(b);
+      });
+
+      atualizar();
+      return card;
+    }
+
+    HOME_CARDS.forEach((c) => grid.appendChild(renderCard({ ...c })));
+  </script>
+</body>
+</html>
