@@ -450,7 +450,7 @@ main.bag-main {
   margin-bottom: 107px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 }
 
 /* Visual feedback when adding an item: illuminates top and bottom dividers */
