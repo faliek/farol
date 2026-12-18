@@ -4,7 +4,7 @@
   --text-muted: #666;
   --border-color: #2e2e2e;
   --placeholder-bg: #1a1a1a;
-  --button-bg: #ccc;
+  --button-bg: #fff;
   --pill-active-bg: #242424;
   --pill-active-border: #8f8f8f;
 }
@@ -160,8 +160,8 @@ main {
   width: 100%;
   min-height: 52px;
   padding: 14px 16px;
-  border-radius: 1000px;
-  font-size: 18px;
+  border-radius: 0;
+  font-size: 16px;
   line-height: 1.2;
   text-align: center;
 }
