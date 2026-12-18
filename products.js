@@ -32,10 +32,5 @@ const PRODUCTS = {
   },
 };
 
-// Featured cards displayed on the home page.
-const HOME_CARDS = [
-  { id: "bossa", size: "2 ml" },
-  { id: "acqua-di-gio", size: "2 ml" },
-  { id: "acqua-di-gio", size: "4 ml" },
-  { id: "bossa", size: "Frasco" },
-];
+// Featured product IDs displayed on the home page (always initialized at 2 ml).
+const HOME_CARDS = ["bossa", "acqua-di-gio", "acqua-di-gio", "bossa"];

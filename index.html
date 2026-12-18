@@ -40,8 +40,9 @@
       return `${formatPrice(price)} <small>/ ${size}</small>`;
     }
 
-    function renderCard(config) {
-      const product = PRODUCTS[config.id];
+    function renderCard(productId) {
+      const product = PRODUCTS[productId];
+      let selectedSize = SIZES[0];
       const card = document.createElement("article");
       card.className = "card";
       card.innerHTML = `
@@ -61,16 +62,16 @@
       const addBtn = card.querySelector(".card-add");
 
       addBtn.addEventListener("click", () => {
-        addToCart(product.id, config.size);
+        addToCart(product.id, selectedSize);
         updateBagCounter();
         openBag();
       });
 
       function updateCard() {
-        priceEl.innerHTML = formatCardPrice(product, config.size);
-        linkEl.href = `produto.html?id=${encodeURIComponent(product.id)}&tam=${encodeURIComponent(config.size)}`;
+        priceEl.innerHTML = formatCardPrice(product, selectedSize);
+        linkEl.href = `produto.html?id=${encodeURIComponent(product.id)}&tam=${encodeURIComponent(selectedSize)}`;
         pillsEl.querySelectorAll(".pill").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.size === config.size);
+          btn.classList.toggle("active", btn.dataset.size === selectedSize);
         });
       }
 
@@ -90,7 +91,7 @@
         btn.dataset.size = size;
         btn.textContent = size;
         btn.addEventListener("click", () => {
-          config.size = size;
+          selectedSize = size;
           updateCard();
         });
         rows[Math.floor(index / 3)].appendChild(btn);
@@ -100,7 +101,7 @@
       return card;
     }
 
-    HOME_CARDS.forEach((card) => gridEl.appendChild(renderCard({ ...card })));
+    HOME_CARDS.forEach((id) => gridEl.appendChild(renderCard(id)));
   </script>
 </body>
 </html>
