@@ -322,7 +322,7 @@ main {
 
 .product .pills {
   margin-top: 16.2px;
-  gap: 6px 4px;
+  gap: 6px 2px;
 }
 
 .product .pill {
@@ -331,7 +331,7 @@ main {
 }
 
 .product .btn {
-  margin-top: 34.9px;
+  margin-top: 32px;
 }
 
 .product-back {

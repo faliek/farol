@@ -54,7 +54,7 @@
 
       const ml = parseInt(selectedSize, 10);
       document.getElementById("product-yield").textContent = selectedSize === "Frasco"
-        ? "Frasco original lacrado."
+        ? "Frasco original com volume restante."
         : `Rende de ${Math.round(ml * 12.5)} a ${ml * 15} borrifadas.`;
 
       pillsEl.querySelectorAll(".pill").forEach((btn) => {
