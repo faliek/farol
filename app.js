@@ -143,7 +143,7 @@ function ensureBagOverlay() {
           <div class="bag-summary-row"><span>Entrega:</span><span>*Grátis em algumas horas</span></div>
           <div class="bag-summary-row"><span>Valor total:</span><span data-bag-total></span></div>
           <div class="bag-actions">
-            <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar decants</a>
+            <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar mais decants</a>
             <a class="btn btn-primary" data-bag-checkout href="#" target="_blank" rel="noopener">
               <span>Fechar pedido no WhatsApp</span>
               <img src="assets/whatsapp.svg" alt="" width="16" height="16">
