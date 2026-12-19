@@ -141,7 +141,7 @@ function ensureBagOverlay() {
             <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar decants</a>
             <a class="btn btn-primary" data-bag-checkout href="#" target="_blank" rel="noopener">
               <span>Fechar pedido no WhatsApp</span>
-              <img src="assets/whatsapp.svg" alt="" width="18" height="18">
+              <img src="assets/whatsapp.svg" alt="" width="16" height="16">
             </a>
           </div>
         </div>

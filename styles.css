@@ -156,7 +156,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 52px;
   padding: 14px 16px;
@@ -169,8 +169,8 @@ main {
 .btn img {
   flex: none;
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 .btn-primary {
@@ -296,8 +296,8 @@ main {
 }
 
 .product-brand {
-  margin-top: 12.5px;
-  font-size: 16px;
+  margin-top: 12px;
+  font-size: 20px;
   line-height: 1.28;
   color: var(--text-muted);
 }
