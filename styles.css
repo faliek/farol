@@ -352,8 +352,54 @@ body.bag-open {
   inset: 0;
   z-index: 200;
   background: var(--black);
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease-out,
+    visibility 0s linear 160ms;
+}
+
+.bag-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.bag-overlay .app {
+  overflow-x: clip;
+}
+
+.bag-overlay.is-open .bag-main,
+.bag-overlay.is-open .footer {
+  animation: bag-slide-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bag-slide-in {
+  from {
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-overlay,
+  .bag-overlay.is-open {
+    transition: none;
+  }
+
+  .bag-overlay.is-open .bag-main,
+  .bag-overlay.is-open .footer {
+    animation: none;
+  }
 }
 
 main.bag-main {

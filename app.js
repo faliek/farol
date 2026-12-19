@@ -109,16 +109,21 @@ function goToHome() {
   }
 }
 
+function isBagOpen() {
+  return Boolean(bagOverlay && bagOverlay.classList.contains("is-open"));
+}
+
 function ensureBagOverlay() {
   if (bagOverlay) return bagOverlay;
 
   const overlay = document.createElement("div");
   overlay.className = "bag-overlay";
   overlay.id = "bag-overlay";
-  overlay.hidden = true;
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Sacola");
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.inert = true;
 
   overlay.innerHTML = `
     <div class="app">
@@ -245,25 +250,35 @@ function renderBag(recentlyAdded = null) {
 
 function showBagOverlay() {
   const overlay = ensureBagOverlay();
+  const alreadyOpen = isBagOpen();
   const highlightTarget = lastAddedItem;
   lastAddedItem = null;
   const highlightedEl = renderBag(highlightTarget);
-  overlay.hidden = false;
-  overlay.scrollTop = 0;
+  if (!alreadyOpen) {
+    overlay.scrollTop = 0;
+  }
   if (highlightedEl) {
     highlightedEl.scrollIntoView({ block: "nearest" });
   }
+  if (!alreadyOpen) {
+    void overlay.offsetWidth;
+  }
+  overlay.classList.add("is-open");
+  overlay.setAttribute("aria-hidden", "false");
+  overlay.inert = false;
   document.body.classList.add("bag-open");
 }
 
 function hideBagOverlay() {
   if (!bagOverlay) return;
-  bagOverlay.hidden = true;
+  bagOverlay.classList.remove("is-open");
+  bagOverlay.setAttribute("aria-hidden", "true");
+  bagOverlay.inert = true;
   document.body.classList.remove("bag-open");
 }
 
 function openBag() {
-  const alreadyOpen = bagOverlay && !bagOverlay.hidden;
+  const alreadyOpen = isBagOpen();
   showBagOverlay();
   if (!alreadyOpen) {
     try {
@@ -294,7 +309,7 @@ window.addEventListener("popstate", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && bagOverlay && !bagOverlay.hidden) {
+  if (e.key === "Escape" && isBagOpen()) {
     closeBag();
   }
 });
