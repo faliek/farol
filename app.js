@@ -243,7 +243,7 @@ function renderBag(recentlyAdded = null) {
     listEl.appendChild(el);
   });
 
-  totalEl.textContent = formatPrice(total) + (hasOnRequest ? " + consulta" : "");
+  totalEl.textContent = formatPrice(total) + (hasOnRequest ? " + Consulta de volumetria" : "");
   checkoutEl.href = getWhatsAppUrl();
   return highlightedEl;
 }

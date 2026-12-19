@@ -189,12 +189,12 @@ main {
   width: 100%;
   max-width: 259px;
   font-size: 24px;
-  line-height: 1.28;
+  line-height: 1.24;
   overflow-wrap: break-word;
 }
 
 .home-subtitle {
-  margin-top: 16px;
+  margin-top: 18px;
   font-size: 16px;
   line-height: 1.28;
   color: var(--text-muted);
@@ -235,7 +235,7 @@ main {
 .card-brand {
   display: block;
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.2;
   color: var(--text-muted);
 }
@@ -277,7 +277,7 @@ main {
 .card-add {
   display: inline-block;
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.2;
   color: var(--white);
 }
@@ -434,7 +434,7 @@ main.bag-main {
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  padding: 24px 0 23px;
+  padding: 20px 0;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -481,7 +481,7 @@ main.bag-main {
   justify-content: space-between;
   gap: 12px;
   min-height: 60px;
-  padding: 24px 0 18px;
+  padding: 20px 0;
   align-items: flex-start;
   border-bottom: 1px solid var(--border-color);
   font-size: 18px;
