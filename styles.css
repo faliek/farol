@@ -106,7 +106,7 @@ main {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.2;
 }
 
@@ -118,8 +118,8 @@ main {
 .footer img {
   flex: none;
   display: block;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
 }
 
 /* Image placeholder */
@@ -202,12 +202,12 @@ main {
 }
 
 .product-grid {
-  margin-top: 64px;
-  margin-bottom: 64px;
+  margin-top: 68px;
+  margin-bottom: 80px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 10px;
-  row-gap: 40px;
+  row-gap: 64px;
 }
 
 .card {
@@ -296,14 +296,14 @@ main {
 }
 
 .product-brand {
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 20px;
   line-height: 1.28;
   color: var(--text-muted);
 }
 
 .product-divider {
-  margin-top: 19.2px;
+  margin-top: 20px;
   border-top: 1px solid var(--border-color);
 }
 
@@ -321,8 +321,8 @@ main {
 }
 
 .product .pills {
-  margin-top: 16.2px;
-  gap: 6px 2px;
+  margin-top: 16px;
+  gap: 5px 3px;
 }
 
 .product .pill {
@@ -426,16 +426,16 @@ main.bag-main {
 }
 
 .bag-list {
-  margin-top: 22.8px;
-  border-top: 1px solid var(--border-color);
+  margin-top: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .bag-item {
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--border-color);
+  padding: 10px 0;
 }
 
 .bag-item .image-placeholder {
@@ -456,11 +456,11 @@ main.bag-main {
 }
 
 .bag-item-name + .bag-item-meta {
-  margin-top: 10.2px;
+  margin-top: 10px;
 }
 
 .bag-item-meta + .bag-item-meta {
-  margin-top: 7.5px;
+  margin-top: 8px;
 }
 
 .bag-item-meta {
@@ -480,11 +480,10 @@ main.bag-main {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  min-height: 60px;
-  padding: 20px 0;
-  align-items: flex-start;
+  padding: 22px 0;
+  align-items: center;
   border-bottom: 1px solid var(--border-color);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.2;
 }
 
@@ -504,47 +503,6 @@ main.bag-main {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-/* Visual feedback when adding an item: illuminates top and bottom dividers */
-.bag-item-highlight {
-  position: relative;
-}
-
-.bag-item-highlight::before,
-.bag-item-highlight::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--white);
-  pointer-events: none;
-  opacity: 0;
-  animation: highlight-divider 1.3s ease-out forwards;
-}
-
-.bag-item-highlight::before {
-  top: -1px;
-}
-
-.bag-item-highlight::after {
-  bottom: -1px;
-}
-
-@keyframes highlight-divider {
-  0% {
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
 }
 
 @media (max-width: 280px) {

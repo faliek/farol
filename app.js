@@ -157,12 +157,10 @@ function ensureBagOverlay() {
 
   overlay.querySelectorAll("[data-bag-home]").forEach((link) => {
     link.addEventListener("click", (e) => {
-      e.preventDefault();
       if (isOnHome()) {
+        e.preventDefault();
         closeBag();
         window.scrollTo(0, 0);
-      } else {
-        goToHome();
       }
     });
   });
@@ -217,7 +215,6 @@ function renderBag(recentlyAdded = null) {
       item.id === recentlyAdded.id &&
       item.size === recentlyAdded.size
     ) {
-      el.classList.add("bag-item-highlight");
       highlightedEl = el;
     }
 
