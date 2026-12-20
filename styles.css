@@ -185,7 +185,7 @@ main {
 
 /* ---------- Home ---------- */
 .home-title {
-  margin-top: 80px;
+  margin-top: 64px;
   width: 100%;
   max-width: 259px;
   font-size: 24px;
@@ -202,8 +202,8 @@ main {
 }
 
 .product-grid {
-  margin-top: 88px;
-  margin-bottom: 88px;
+  margin-top: 64px;
+  margin-bottom: 64px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 10px;
