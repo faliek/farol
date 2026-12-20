@@ -8,87 +8,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=20">
+  <script src="products.js?v=20" defer></script>
+  <script src="app.js?v=20" defer></script>
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72.353" height="16"></a>
-      <button class="bag-toggle" id="bag-button" type="button">Sacola</button>
+      <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72" height="16"></a>
+      <button class="bag-toggle" id="bag-button" type="button" aria-controls="bag-overlay" aria-expanded="false">Sacola</button>
     </header>
 
     <main class="product">
-      <div class="image-placeholder"></div>
+      <div class="image-placeholder" aria-hidden="true"></div>
       <h1 class="product-name" id="product-name"></h1>
       <p class="product-brand" id="product-brand"></p>
-      <div class="product-divider"></div>
-      <p class="product-price" id="product-price"></p>
-      <p class="product-yield" id="product-yield"></p>
-      <div class="pills" id="pills"></div>
+      <div class="product-divider" aria-hidden="true"></div>
+      <p class="product-price" id="product-price" aria-live="polite"></p>
+      <p class="product-yield" id="product-yield" aria-live="polite"></p>
+      <div class="pills" id="pills" role="group" aria-label="Opções de volume"></div>
       <button class="btn btn-primary" id="add-to-bag" type="button">Adicionar a sacola</button>
       <a class="product-back" id="product-back" href="index.html">← Voltar</a>
     </main>
 
     <footer class="footer">
-      <span>Pedidos exclusivos p/ Goiânia, GO.</span>
-      <a href="index.html" aria-label="FAROL — Início"><img src="assets/symbol.svg" alt="" width="12" height="12"></a>
+      <a href="https://instagram.com/faroldecants" target="_blank" rel="noopener noreferrer">@faroldecants</a>
+      <a href="index.html" aria-label="FAROL — Início"><img src="assets/symbol.svg" alt="" width="14" height="14" decoding="async"></a>
     </footer>
   </div>
-
-  <script src="products.js?v=4"></script>
-  <script src="app.js?v=6"></script>
-  <script>
-    const params = new URLSearchParams(location.search);
-    const product = PRODUCTS[params.get("id")] || PRODUCTS["bossa"];
-    let selectedSize = SIZES.includes(params.get("tam")) ? params.get("tam") : SIZES[0];
-
-    document.title = `FAROL — ${product.name}`;
-    document.getElementById("product-name").textContent = product.name;
-    document.getElementById("product-brand").textContent = product.brand;
-
-    const pillsEl = document.getElementById("pills");
-
-    function updateProductView() {
-      const price = product.prices[selectedSize];
-      document.getElementById("product-price").textContent = price === null ? "Sob consulta" : formatPrice(price);
-
-      const ml = parseInt(selectedSize, 10);
-      document.getElementById("product-yield").textContent = selectedSize === "Frasco"
-        ? "Frasco original com volume restante."
-        : `Rende de ${Math.round(ml * 12.5)} a ${ml * 15} borrifadas.`;
-
-      pillsEl.querySelectorAll(".pill").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.size === selectedSize);
-      });
-    }
-
-    SIZES.forEach((size) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pill";
-      btn.dataset.size = size;
-      btn.textContent = size === "Frasco" ? "Frasco original" : size;
-      btn.addEventListener("click", () => {
-        selectedSize = size;
-        updateProductView();
-      });
-      pillsEl.appendChild(btn);
-    });
-
-    document.getElementById("add-to-bag").addEventListener("click", () => {
-      addToCart(product.id, selectedSize);
-      updateBagCounter();
-      openBag();
-    });
-
-    document.getElementById("product-back").addEventListener("click", (e) => {
-      if (history.length > 1 && document.referrer && document.referrer.startsWith(location.origin)) {
-        e.preventDefault();
-        history.back();
-      }
-    });
-
-    updateProductView();
-  </script>
 </body>
 </html>

@@ -1,93 +1,224 @@
-// Shared logic: cart persistence (localStorage), price formatting, bag drawer, and WhatsApp checkout.
+// Shared application logic: catalog helpers, cart persistence, bag drawer, WhatsApp checkout, and page initializers.
 const CART_STORAGE_KEY = "farol_cart";
 const LEGACY_CART_STORAGE_KEY = "farol_carrinho";
+const CARD_TEXT_MAX_LENGTH = 22;
+const PILLS_PER_ROW = 3;
 
+let memoryCart = [];
 let lastAddedItem = null;
 let bagOverlay = null;
+let bagRefs = null;
 let bagHistoryPushed = false;
+let lastFocusedTrigger = null;
 
-function readCart() {
-  try {
-    let raw = localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) {
-      const legacy = localStorage.getItem(LEGACY_CART_STORAGE_KEY);
-      if (legacy) {
-        const migrated = (JSON.parse(legacy) || []).map((item) => ({
-          id: item.id,
-          size: item.size || item.tamanho,
-          qty: item.qty || item.qtd || 1,
-        }));
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(migrated));
-        localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
-        return migrated;
-      }
-      return [];
+/* ---------- Catalog & Formatting Helpers ---------- */
+function hasOwn(obj, key) {
+  return Boolean(obj) && typeof key === "string" && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function getProductById(id) {
+  return hasOwn(PRODUCTS, id) ? PRODUCTS[id] : null;
+}
+
+function getFallbackProduct() {
+  const keys = Object.keys(PRODUCTS);
+  return keys.length > 0 ? PRODUCTS[keys[0]] : null;
+}
+
+function isValidSize(product, size) {
+  return Boolean(product && hasOwn(product.prices, size));
+}
+
+function formatPrice(value) {
+  return "R$ " + Number(value).toFixed(2).replace(".", ",");
+}
+
+function fitEllipsis(el) {
+  const fullText = el.dataset.fullText;
+  if (!fullText) return;
+  el.textContent = fullText;
+  if (el.clientWidth === 0 || el.scrollWidth <= el.clientWidth) return;
+
+  let low = 0;
+  let high = fullText.length;
+  let best = "...";
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const candidate = fullText.slice(0, mid).trimEnd() + "...";
+    el.textContent = candidate;
+    if (el.scrollWidth <= el.clientWidth) {
+      best = candidate;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
     }
-    return JSON.parse(raw) || [];
-  } catch (e) {
-    return [];
   }
+  el.textContent = best;
+}
+
+function fitAllEllipsis() {
+  document.querySelectorAll("[data-full-text]").forEach(fitEllipsis);
+}
+
+window.addEventListener("resize", fitAllEllipsis);
+
+/* ---------- Cart Persistence ---------- */
+function sanitizeCartItems(items) {
+  if (!Array.isArray(items)) return [];
+  const merged = new Map();
+
+  items.forEach((raw) => {
+    if (!raw || typeof raw !== "object") return;
+    const id = raw.id;
+    const size = raw.size || raw.tamanho;
+    const product = getProductById(id);
+    if (!isValidSize(product, size)) return;
+
+    const rawQty = raw.qty ?? raw.qtd ?? 1;
+    const qty = Math.floor(Number(rawQty));
+    if (!Number.isFinite(qty) || qty < 1) return;
+
+    const key = `${id}::${size}`;
+    const existing = merged.get(key);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      merged.set(key, { id, size, qty });
+    }
+  });
+
+  return Array.from(merged.values());
 }
 
 function saveCart(items) {
-  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  const clean = sanitizeCartItems(items);
+  memoryCart = clean;
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(clean));
+  } catch (e) {
+    // Fallback to in-memory cart when storage is blocked or full.
+  }
+}
+
+function readCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) {
+      const legacy = localStorage.getItem(LEGACY_CART_STORAGE_KEY);
+      if (legacy) {
+        const migrated = sanitizeCartItems(JSON.parse(legacy));
+        saveCart(migrated);
+        try {
+          localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+        } catch (e) {
+          // Ignore cleanup errors.
+        }
+        return migrated;
+      }
+      return memoryCart.slice();
+    }
+
+    const parsed = JSON.parse(raw);
+    const valid = sanitizeCartItems(parsed);
+    if (!Array.isArray(parsed) || valid.length !== parsed.length) {
+      saveCart(valid);
+    } else {
+      memoryCart = valid;
+    }
+    return valid;
+  } catch (e) {
+    return memoryCart.slice();
+  }
 }
 
 function addToCart(id, size) {
+  const product = getProductById(id);
+  if (!isValidSize(product, size)) return;
+
   const items = readCart();
   const existing = items.find((item) => item.id === id && item.size === size);
-  if (existing) existing.qty += 1;
-  else items.push({ id, size, qty: 1 });
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    items.push({ id, size, qty: 1 });
+  }
   saveCart(items);
   lastAddedItem = { id, size };
 }
 
 function removeFromCart(index) {
   const items = readCart();
+  if (index < 0 || index >= items.length) return;
   items.splice(index, 1);
   saveCart(items);
 }
 
-function getTotalItems() {
-  return readCart().reduce((sum, item) => sum + item.qty, 0);
+function getCartSummary(items = readCart()) {
+  let totalCount = 0;
+  let totalPrice = 0;
+  let hasPricedItem = false;
+  let hasOnRequest = false;
+
+  items.forEach((item) => {
+    const product = getProductById(item.id);
+    if (!product) return;
+    totalCount += item.qty;
+    const price = product.prices[item.size];
+    if (price === null) {
+      hasOnRequest = true;
+    } else {
+      hasPricedItem = true;
+      totalPrice += price * item.qty;
+    }
+  });
+
+  return { totalCount, totalPrice, hasPricedItem, hasOnRequest };
 }
 
-function formatPrice(value) {
-  return "R$ " + value.toFixed(2).replace(".", ",");
+function formatTotalDisplay(summary) {
+  if (!summary.hasPricedItem && summary.hasOnRequest) {
+    return "Consulta de volumetria";
+  }
+  return formatPrice(summary.totalPrice) + (summary.hasOnRequest ? " + Consulta de volumetria" : "");
 }
 
 function updateBagCounter() {
   const el = document.getElementById("bag-button");
   if (!el) return;
-  const count = getTotalItems();
-  el.textContent = count > 0 ? `Sacola (${count})` : "Sacola";
+  const { totalCount } = getCartSummary();
+  el.textContent = totalCount > 0 ? `Sacola (${totalCount})` : "Sacola";
 }
 
-function buildWhatsAppMessage() {
-  const items = readCart();
-  let total = 0;
-  let hasOnRequest = false;
-
-  const lines = items.map((item) => {
-    const product = PRODUCTS[item.id];
-    const price = product.prices[item.size];
-    const label = `${product.name} - ${product.brand} (${item.size})`;
-    if (price === null) {
-      hasOnRequest = true;
-      return `• ${item.qty}x ${label} - sob consulta`;
-    }
-    total += price * item.qty;
-    return `• ${item.qty}x ${label} - ${formatPrice(price)} un.`;
-  });
+function buildWhatsAppMessage(items = readCart()) {
+  const summary = getCartSummary(items);
+  const lines = items
+    .map((item) => {
+      const product = getProductById(item.id);
+      if (!product) return null;
+      const price = product.prices[item.size];
+      const label = `${product.name} - ${product.brand} (${item.size})`;
+      if (price === null) {
+        return `• ${item.qty}x ${label} - sob consulta`;
+      }
+      return `• ${item.qty}x ${label} - ${formatPrice(price)} un.`;
+    })
+    .filter(Boolean);
 
   let message = "Olá! Gostaria de fazer um pedido de decants:\n\n" + lines.join("\n");
-  message += `\n\nValor total: ${formatPrice(total)}`;
-  if (hasOnRequest) message += " (+ itens sob consulta)";
+  if (!summary.hasPricedItem && summary.hasOnRequest) {
+    message += "\n\nValor total: Sob consulta";
+  } else {
+    message += `\n\nValor total: ${formatPrice(summary.totalPrice)}`;
+    if (summary.hasOnRequest) {
+      message += " (+ itens sob consulta)";
+    }
+  }
   return message;
 }
 
-function getWhatsAppUrl() {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+function getWhatsAppUrl(items = readCart()) {
+  const phone = typeof WHATSAPP_NUMBER === "string" ? WHATSAPP_NUMBER.replace(/\D/g, "") : "";
+  return `https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppMessage(items))}`;
 }
 
 /* ---------- Bag Drawer ---------- */
@@ -102,7 +233,7 @@ function goToHome() {
   }
   if (bagHistoryPushed) {
     bagHistoryPushed = false;
-    hideBagOverlay();
+    hideBagOverlay({ restoreFocus: false });
     location.replace("index.html");
   } else {
     location.href = "index.html";
@@ -111,6 +242,22 @@ function goToHome() {
 
 function isBagOpen() {
   return Boolean(bagOverlay && bagOverlay.classList.contains("is-open"));
+}
+
+function setBackgroundInert(isInert) {
+  const pageApp = document.querySelector("body > .app");
+  if (!pageApp) return;
+  pageApp.inert = isInert;
+  if (isInert) {
+    pageApp.setAttribute("aria-hidden", "true");
+  } else {
+    pageApp.removeAttribute("aria-hidden");
+  }
+
+  const bagButton = document.getElementById("bag-button");
+  if (bagButton) {
+    bagButton.setAttribute("aria-expanded", isInert ? "true" : "false");
+  }
 }
 
 function ensureBagOverlay() {
@@ -128,39 +275,52 @@ function ensureBagOverlay() {
   overlay.innerHTML = `
     <div class="app">
       <header class="header">
-        <a class="logo" href="index.html" data-bag-home><img src="assets/logo.svg" alt="FAROL" width="72.353" height="16"></a>
+        <a class="logo" href="index.html" data-bag-home><img src="assets/logo.svg" alt="FAROL" width="72" height="16"></a>
         <button class="bag-toggle" type="button" data-bag-close>← Voltar</button>
       </header>
 
       <main class="bag-main">
         <div class="bag-empty" data-bag-empty hidden>
+          <p class="sr-only">Sua sacola está vazia.</p>
           <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar decants</a>
         </div>
 
         <div class="bag-filled" data-bag-filled hidden>
-          <h1 class="bag-title" data-bag-title>Seus decants</h1>
+          <h2 class="bag-title" data-bag-title>Seus decants</h2>
           <div class="bag-list" data-bag-list></div>
           <div class="bag-summary-row"><span>Entrega:</span><span>*Grátis em algumas horas</span></div>
           <div class="bag-summary-row"><span>Valor total:</span><span data-bag-total></span></div>
           <div class="bag-actions">
             <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar mais decants</a>
-            <a class="btn btn-primary" data-bag-checkout href="#" target="_blank" rel="noopener">
+            <a class="btn btn-primary" data-bag-checkout href="#" target="_blank" rel="noopener noreferrer">
               <span>Fechar pedido no WhatsApp</span>
-              <img src="assets/whatsapp.svg" alt="" width="16" height="16">
+              <img src="assets/whatsapp.svg" alt="" width="16" height="16" decoding="async">
             </a>
           </div>
         </div>
       </main>
     </div>`;
 
-  overlay.querySelector("[data-bag-close]").addEventListener("click", closeBag);
+  bagRefs = {
+    closeBtn: overlay.querySelector("[data-bag-close]"),
+    emptyEl: overlay.querySelector("[data-bag-empty]"),
+    filledEl: overlay.querySelector("[data-bag-filled]"),
+    titleEl: overlay.querySelector("[data-bag-title]"),
+    listEl: overlay.querySelector("[data-bag-list]"),
+    totalEl: overlay.querySelector("[data-bag-total]"),
+    checkoutEl: overlay.querySelector("[data-bag-checkout]"),
+  };
+
+  bagRefs.closeBtn.addEventListener("click", closeBag);
 
   overlay.querySelectorAll("[data-bag-home]").forEach((link) => {
     link.addEventListener("click", (e) => {
+      e.preventDefault();
       if (isOnHome()) {
-        e.preventDefault();
         closeBag();
         window.scrollTo(0, 0);
+      } else {
+        goToHome();
       }
     });
   });
@@ -173,100 +333,132 @@ function ensureBagOverlay() {
   });
 
   document.body.appendChild(overlay);
+  // Ensure initial hidden state is committed once so the first open transition animates cleanly.
+  void overlay.offsetWidth;
   bagOverlay = overlay;
   return overlay;
 }
 
+function createBagItemElement(item, index, product) {
+  const price = product.prices[item.size];
+
+  const el = document.createElement("div");
+  el.className = "bag-item";
+
+  const placeholder = document.createElement("div");
+  placeholder.className = "image-placeholder";
+  placeholder.setAttribute("aria-hidden", "true");
+
+  const body = document.createElement("div");
+  body.className = "bag-item-body";
+
+  const nameEl = document.createElement("p");
+  nameEl.className = "bag-item-name";
+  nameEl.dataset.fullText = product.name;
+  nameEl.textContent = product.name;
+  requestAnimationFrame(() => fitEllipsis(nameEl));
+
+  const priceMetaEl = document.createElement("p");
+  priceMetaEl.className = "bag-item-meta";
+  priceMetaEl.textContent = `${price === null ? "Sob consulta" : formatPrice(price)} / ${item.size}`;
+
+  const qtyMetaEl = document.createElement("p");
+  qtyMetaEl.className = "bag-item-meta";
+  qtyMetaEl.textContent = `${item.qty} unid.`;
+
+  body.append(nameEl, priceMetaEl, qtyMetaEl);
+
+  const removeBtn = document.createElement("button");
+  removeBtn.className = "bag-item-remove";
+  removeBtn.type = "button";
+  removeBtn.textContent = "Remover";
+  removeBtn.setAttribute("aria-label", `Remover ${product.name} (${item.size}) da sacola`);
+  removeBtn.addEventListener("click", () => {
+    removeFromCart(index);
+    renderBag();
+  });
+
+  el.append(placeholder, body, removeBtn);
+  return el;
+}
+
 function renderBag(recentlyAdded = null) {
-  const overlay = ensureBagOverlay();
+  ensureBagOverlay();
   const items = readCart();
-  const totalCount = getTotalItems();
+  const summary = getCartSummary(items);
 
-  const emptyEl = overlay.querySelector("[data-bag-empty]");
-  const filledEl = overlay.querySelector("[data-bag-filled]");
-  const titleEl = overlay.querySelector("[data-bag-title]");
-  const listEl = overlay.querySelector("[data-bag-list]");
-  const totalEl = overlay.querySelector("[data-bag-total]");
-  const checkoutEl = overlay.querySelector("[data-bag-checkout]");
-
-  emptyEl.hidden = items.length > 0;
-  filledEl.hidden = items.length === 0;
+  bagRefs.emptyEl.hidden = items.length > 0;
+  bagRefs.filledEl.hidden = items.length === 0;
   updateBagCounter();
 
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    bagRefs.listEl.textContent = "";
+    return null;
+  }
 
-  titleEl.textContent = `Seus decants (${totalCount})`;
-  listEl.innerHTML = "";
-  let total = 0;
-  let hasOnRequest = false;
+  bagRefs.titleEl.textContent = `Seus decants (${summary.totalCount})`;
+
+  const fragment = document.createDocumentFragment();
   let highlightedEl = null;
 
   items.forEach((item, index) => {
-    const product = PRODUCTS[item.id];
+    const product = getProductById(item.id);
     if (!product) return;
-    const price = product.prices[item.size];
-    if (price === null) hasOnRequest = true;
-    else total += price * item.qty;
 
-    const el = document.createElement("div");
-    el.className = "bag-item";
-    if (
-      recentlyAdded &&
-      item.id === recentlyAdded.id &&
-      item.size === recentlyAdded.size
-    ) {
+    const el = createBagItemElement(item, index, product);
+    if (recentlyAdded && item.id === recentlyAdded.id && item.size === recentlyAdded.size) {
       highlightedEl = el;
     }
-
-    el.innerHTML = `
-      <div class="image-placeholder"></div>
-      <div class="bag-item-body">
-        <p class="bag-item-name">${product.name} - ${product.brand}</p>
-        <p class="bag-item-meta">${price === null ? "Sob consulta" : formatPrice(price)} / ${item.size}</p>
-        <p class="bag-item-meta">${item.qty} unid.</p>
-      </div>
-      <button class="bag-item-remove" type="button">Remover</button>`;
-
-    el.querySelector(".bag-item-remove").addEventListener("click", () => {
-      removeFromCart(index);
-      renderBag();
-    });
-
-    listEl.appendChild(el);
+    fragment.appendChild(el);
   });
 
-  totalEl.textContent = formatPrice(total) + (hasOnRequest ? " + Consulta de volumetria" : "");
-  checkoutEl.href = getWhatsAppUrl();
+  bagRefs.listEl.replaceChildren(fragment);
+  bagRefs.totalEl.textContent = formatTotalDisplay(summary);
+  bagRefs.checkoutEl.href = getWhatsAppUrl(items);
   return highlightedEl;
 }
 
 function showBagOverlay() {
   const overlay = ensureBagOverlay();
   const alreadyOpen = isBagOpen();
+  if (!alreadyOpen && document.activeElement instanceof HTMLElement) {
+    lastFocusedTrigger = document.activeElement;
+  }
+
   const highlightTarget = lastAddedItem;
   lastAddedItem = null;
   const highlightedEl = renderBag(highlightTarget);
+
   if (!alreadyOpen) {
     overlay.scrollTop = 0;
   }
   if (highlightedEl) {
     highlightedEl.scrollIntoView({ block: "nearest" });
   }
-  if (!alreadyOpen) {
-    void overlay.offsetWidth;
-  }
+
   overlay.classList.add("is-open");
   overlay.setAttribute("aria-hidden", "false");
   overlay.inert = false;
   document.body.classList.add("bag-open");
+  setBackgroundInert(true);
+
+  if (!alreadyOpen && bagRefs && bagRefs.closeBtn) {
+    bagRefs.closeBtn.focus({ preventScroll: true });
+  }
 }
 
-function hideBagOverlay() {
+function hideBagOverlay({ restoreFocus = true } = {}) {
   if (!bagOverlay) return;
   bagOverlay.classList.remove("is-open");
   bagOverlay.setAttribute("aria-hidden", "true");
   bagOverlay.inert = true;
   document.body.classList.remove("bag-open");
+  setBackgroundInert(false);
+
+  if (restoreFocus && lastFocusedTrigger && document.contains(lastFocusedTrigger)) {
+    lastFocusedTrigger.focus({ preventScroll: true });
+  }
+  lastFocusedTrigger = null;
 }
 
 function openBag() {
@@ -290,6 +482,209 @@ function closeBag() {
   }
 }
 
+/* ---------- Home Page ---------- */
+function setCardPriceContent(priceEl, product, size) {
+  const price = product.prices[size];
+  const mainText = price === null ? "Sob consulta " : `${formatPrice(price)} `;
+  const smallEl = document.createElement("small");
+  smallEl.textContent = `/ ${size}`;
+  priceEl.replaceChildren(document.createTextNode(mainText), smallEl);
+}
+
+function renderCard(entry) {
+  const productId = typeof entry === "string" ? entry : entry && entry.id;
+  const product = getProductById(productId);
+  if (!product) return null;
+
+  const initialSize =
+    typeof entry === "object" && entry && isValidSize(product, entry.size) ? entry.size : SIZES[0];
+  let selectedSize = initialSize;
+
+  const card = document.createElement("article");
+  card.className = "card";
+
+  const linkEl = document.createElement("a");
+  linkEl.className = "card-link";
+  linkEl.setAttribute("aria-label", `${product.name} — ${product.brand}`);
+
+  const placeholderEl = document.createElement("div");
+  placeholderEl.className = "image-placeholder";
+  placeholderEl.setAttribute("aria-hidden", "true");
+
+  const nameEl = document.createElement("h2");
+  nameEl.className = "card-name";
+  nameEl.dataset.fullText = product.name;
+  nameEl.textContent = product.name;
+  if (product.name.length > CARD_TEXT_MAX_LENGTH) {
+    nameEl.title = product.name;
+  }
+
+  const brandEl = document.createElement("span");
+  brandEl.className = "card-brand";
+  brandEl.dataset.fullText = product.brand;
+  brandEl.textContent = product.brand;
+  if (product.brand.length > CARD_TEXT_MAX_LENGTH) {
+    brandEl.title = product.brand;
+  }
+  requestAnimationFrame(() => {
+    fitEllipsis(nameEl);
+    fitEllipsis(brandEl);
+  });
+
+  linkEl.append(placeholderEl, nameEl, brandEl);
+
+  const dividerEl = document.createElement("div");
+  dividerEl.className = "card-divider";
+  dividerEl.setAttribute("aria-hidden", "true");
+
+  const priceEl = document.createElement("div");
+  priceEl.className = "card-price";
+
+  const pillsEl = document.createElement("div");
+  pillsEl.className = "pills";
+  pillsEl.setAttribute("role", "group");
+  pillsEl.setAttribute("aria-label", `Opções de volume para ${product.name}`);
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "card-add";
+  addBtn.type = "button";
+  addBtn.textContent = "+ Adicionar a sacola";
+
+  const rows = [];
+  for (let i = 0; i < SIZES.length; i += PILLS_PER_ROW) {
+    const row = document.createElement("div");
+    row.className = "pills-row";
+    pillsEl.appendChild(row);
+    rows.push(row);
+  }
+
+  const pillButtons = SIZES.map((size, index) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill";
+    btn.dataset.size = size;
+    btn.textContent = size;
+    btn.addEventListener("click", () => {
+      selectedSize = size;
+      updateCard();
+    });
+    rows[Math.floor(index / PILLS_PER_ROW)].appendChild(btn);
+    return btn;
+  });
+
+  function updateCard() {
+    setCardPriceContent(priceEl, product, selectedSize);
+    linkEl.href = `produto.html?id=${encodeURIComponent(product.id)}&tam=${encodeURIComponent(selectedSize)}`;
+    addBtn.setAttribute("aria-label", `Adicionar ${product.name} (${selectedSize}) à sacola`);
+    pillButtons.forEach((btn) => {
+      const isSelected = btn.dataset.size === selectedSize;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    });
+  }
+
+  addBtn.addEventListener("click", () => {
+    addToCart(product.id, selectedSize);
+    updateBagCounter();
+    openBag();
+  });
+
+  updateCard();
+  card.append(linkEl, dividerEl, priceEl, pillsEl, addBtn);
+  return card;
+}
+
+function initHomePage() {
+  const gridEl = document.getElementById("product-grid");
+  if (!gridEl || !Array.isArray(HOME_CARDS)) return;
+
+  const fragment = document.createDocumentFragment();
+  HOME_CARDS.forEach((entry) => {
+    const cardEl = renderCard(entry);
+    if (cardEl) fragment.appendChild(cardEl);
+  });
+  gridEl.replaceChildren(fragment);
+}
+
+/* ---------- Product Detail Page ---------- */
+function formatYieldDescription(size) {
+  if (size === "Frasco") {
+    return "Frasco original com volume restante.";
+  }
+  const ml = Number.parseInt(size, 10);
+  if (!Number.isFinite(ml) || ml <= 0) {
+    return "";
+  }
+  return `Rende de ${Math.round(ml * 12.5)} a ${ml * 15} borrifadas.`;
+}
+
+function initProductPage() {
+  const nameEl = document.getElementById("product-name");
+  if (!nameEl) return;
+
+  const brandEl = document.getElementById("product-brand");
+  const priceEl = document.getElementById("product-price");
+  const yieldEl = document.getElementById("product-yield");
+  const pillsEl = document.getElementById("pills");
+  const addBtn = document.getElementById("add-to-bag");
+  const backLink = document.getElementById("product-back");
+
+  const params = new URLSearchParams(location.search);
+  const product = getProductById(params.get("id")) || getFallbackProduct();
+  if (!product) return;
+
+  const requestedSize = params.get("tam");
+  let selectedSize = isValidSize(product, requestedSize) ? requestedSize : SIZES[0];
+
+  document.title = `FAROL — ${product.name}`;
+  nameEl.textContent = product.name;
+  brandEl.textContent = product.brand;
+
+  const fragment = document.createDocumentFragment();
+  const pillButtons = SIZES.map((size) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill";
+    btn.dataset.size = size;
+    btn.textContent = size === "Frasco" ? "Frasco original" : size;
+    btn.addEventListener("click", () => {
+      selectedSize = size;
+      updateProductView();
+    });
+    fragment.appendChild(btn);
+    return btn;
+  });
+  pillsEl.replaceChildren(fragment);
+
+  function updateProductView() {
+    const price = product.prices[selectedSize];
+    priceEl.textContent = price === null ? "Sob consulta" : formatPrice(price);
+    yieldEl.textContent = formatYieldDescription(selectedSize);
+
+    pillButtons.forEach((btn) => {
+      const isSelected = btn.dataset.size === selectedSize;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    });
+  }
+
+  addBtn.addEventListener("click", () => {
+    addToCart(product.id, selectedSize);
+    updateBagCounter();
+    openBag();
+  });
+
+  backLink.addEventListener("click", (e) => {
+    if (history.length > 1 && document.referrer && document.referrer.startsWith(location.origin)) {
+      e.preventDefault();
+      history.back();
+    }
+  });
+
+  updateProductView();
+}
+
+/* ---------- Global Listeners ---------- */
 window.addEventListener("popstate", (e) => {
   if (e.state && e.state.bag) {
     bagHistoryPushed = true;
@@ -310,7 +705,7 @@ window.addEventListener("pageshow", () => {
   updateBagCounter();
   if (!(history.state && history.state.bag)) {
     bagHistoryPushed = false;
-    hideBagOverlay();
+    hideBagOverlay({ restoreFocus: false });
   }
 });
 
@@ -320,4 +715,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (bagButton) {
     bagButton.addEventListener("click", openBag);
   }
+  initHomePage();
+  initProductPage();
 });

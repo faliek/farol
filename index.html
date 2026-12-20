@@ -8,105 +8,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=20">
+  <script src="products.js?v=20" defer></script>
+  <script src="app.js?v=20" defer></script>
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72.353" height="16"></a>
-      <button class="bag-toggle" id="bag-button" type="button">Sacola</button>
+      <a class="logo" href="index.html"><img src="assets/logo.svg" alt="FAROL" width="72" height="16"></a>
+      <button class="bag-toggle" id="bag-button" type="button" aria-controls="bag-overlay" aria-expanded="false">Sacola</button>
     </header>
 
     <main>
       <h1 class="home-title">Teste perfumes sem comprar o frasco inteiro.</h1>
       <p class="home-subtitle">Pedidos exclusivos para Goiânia, GO.</p>
-      <section class="product-grid" id="product-grid"></section>
+      <section class="product-grid" id="product-grid" aria-label="Catálogo de perfumes"></section>
     </main>
 
     <footer class="footer">
-      <a href="https://instagram.com/faroldecants" target="_blank" rel="noopener">@faroldecants</a>
-      <a href="index.html" aria-label="FAROL — Início"><img src="assets/symbol.svg" alt="" width="12" height="12"></a>
+      <a href="https://instagram.com/faroldecants" target="_blank" rel="noopener noreferrer">@faroldecants</a>
+      <a href="index.html" aria-label="FAROL — Início"><img src="assets/symbol.svg" alt="" width="14" height="14" decoding="async"></a>
     </footer>
   </div>
-
-  <script src="products.js?v=4"></script>
-  <script src="app.js?v=6"></script>
-  <script>
-    const gridEl = document.getElementById("product-grid");
-
-    function formatCardPrice(product, size) {
-      const price = product.prices[size];
-      if (price === null) return `Sob consulta <small>/ ${size}</small>`;
-      return `${formatPrice(price)} <small>/ ${size}</small>`;
-    }
-
-    function renderCard(entry) {
-      const productId = typeof entry === "string" ? entry : entry.id;
-      const product = PRODUCTS[productId];
-      if (!product) return null;
-      let selectedSize = SIZES[0];
-      const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = `
-        <a href="#" class="card-link">
-          <div class="image-placeholder"></div>
-          <span class="card-name">${product.name}</span>
-          <span class="card-brand">${product.brand}</span>
-        </a>
-        <div class="card-divider"></div>
-        <div class="card-price"></div>
-        <div class="pills"></div>
-        <button class="card-add" type="button">+ Adicionar a sacola</button>`;
-
-      const linkEl = card.querySelector(".card-link");
-      const priceEl = card.querySelector(".card-price");
-      const pillsEl = card.querySelector(".pills");
-      const addBtn = card.querySelector(".card-add");
-
-      addBtn.addEventListener("click", () => {
-        addToCart(product.id, selectedSize);
-        updateBagCounter();
-        openBag();
-      });
-
-      function updateCard() {
-        priceEl.innerHTML = formatCardPrice(product, selectedSize);
-        linkEl.href = `produto.html?id=${encodeURIComponent(product.id)}&tam=${encodeURIComponent(selectedSize)}`;
-        pillsEl.querySelectorAll(".pill").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.size === selectedSize);
-        });
-      }
-
-      // 3 pills per row
-      const rows = [];
-      for (let i = 0; i < SIZES.length; i += 3) {
-        const row = document.createElement("div");
-        row.className = "pills-row";
-        pillsEl.appendChild(row);
-        rows.push(row);
-      }
-
-      SIZES.forEach((size, index) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pill";
-        btn.dataset.size = size;
-        btn.textContent = size;
-        btn.addEventListener("click", () => {
-          selectedSize = size;
-          updateCard();
-        });
-        rows[Math.floor(index / 3)].appendChild(btn);
-      });
-
-      updateCard();
-      return card;
-    }
-
-    HOME_CARDS.forEach((entry) => {
-      const cardEl = renderCard(entry);
-      if (cardEl) gridEl.appendChild(cardEl);
-    });
-  </script>
 </body>
 </html>
