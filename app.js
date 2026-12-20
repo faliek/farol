@@ -151,11 +151,6 @@ function ensureBagOverlay() {
           </div>
         </div>
       </main>
-
-      <footer class="footer">
-        <span>Pedidos exclusivos p/ Goiânia, GO.</span>
-        <a href="index.html" aria-label="FAROL — Início" data-bag-home><img src="assets/symbol.svg" alt="" width="12" height="12"></a>
-      </footer>
     </div>`;
 
   overlay.querySelector("[data-bag-close]").addEventListener("click", closeBag);
