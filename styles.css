@@ -127,8 +127,8 @@ main {
 
 .header .logo img {
   display: block;
-  width: 72.353px;
-  height: 16px;
+  width: auto;
+  height: 15px;
 }
 
 .header .bag-toggle {
@@ -487,7 +487,7 @@ main.bag-main {
 
 .bag-item .image-placeholder {
   flex: none;
-  width: 71px;
+  width: 72px;
   height: 72px;
 }
 
@@ -539,6 +539,7 @@ main.bag-main {
 
 .bag-summary-row span:last-child {
   text-align: right;
+  white-space: nowrap;
 }
 
 .bag-summary-row span:first-child {
@@ -608,5 +609,88 @@ main.bag-main {
     transform: translateX(-50%);
     border-top: 1px solid var(--border-color);
     pointer-events: none;
+  }
+}
+
+/* Back to top button */
+.back-to-top {
+  position: fixed;
+  right: max(20px, calc(50vw - 220px));
+  bottom: 20px;
+  z-index: 90;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid var(--border-color);
+  font-family: 'Funnel Sans', sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, visibility 0s linear 160ms;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 160ms ease-out, visibility 0s linear 0s;
+}
+
+/* Announcement bar */
+.announcement-bar {
+  flex: none;
+  width: 100%;
+  padding: 12px 0;
+  background: var(--white);
+  color: var(--black);
+  font-size: 13px;
+  line-height: 1.2;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.announcement-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: announcement-marquee 48s linear infinite;
+}
+
+.announcement-group {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 56px;
+  padding-right: 56px;
+  font-size: 13px;
+  -webkit-text-size-adjust: 100%;
+}
+
+@keyframes announcement-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 481px) {
+  .announcement-bar {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+
+  .announcement-group {
+    gap: 128px;
+    padding-right: 128px;
   }
 }

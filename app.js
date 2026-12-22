@@ -274,6 +274,16 @@ function ensureBagOverlay() {
 
   overlay.innerHTML = `
     <div class="app">
+      <div class="announcement-bar" role="region" aria-label="Avisos">
+        <div class="announcement-track">
+          <span class="announcement-group"><span>Pedidos exclusivos para Goiânia, GO.</span><span>Entrega grátis acima de R$ 100.</span></span>
+          <span class="announcement-group" aria-hidden="true"><span>Pedidos exclusivos para Goiânia, GO.</span><span>Entrega grátis acima de R$ 100.</span></span>
+          <span class="announcement-group" aria-hidden="true"><span>Pedidos exclusivos para Goiânia, GO.</span><span>Entrega grátis acima de R$ 100.</span></span>
+          <span class="announcement-group" aria-hidden="true"><span>Pedidos exclusivos para Goiânia, GO.</span><span>Entrega grátis acima de R$ 100.</span></span>
+          <span class="announcement-group" aria-hidden="true"><span>Pedidos exclusivos para Goiânia, GO.</span><span>Entrega grátis acima de R$ 100.</span></span>
+          <span class="announcement-group" aria-hidden="true"><span>Pedidos exclusivos para Goiânia, GO.</span><span>Entrega grátis acima de R$ 100.</span></span>
+        </div>
+      </div>
       <header class="header">
         <a class="logo" href="index.html" data-bag-home><img src="assets/logo.svg" alt="FAROL" width="72" height="16"></a>
         <button class="bag-toggle" type="button" data-bag-close>← Voltar</button>
@@ -288,7 +298,7 @@ function ensureBagOverlay() {
         <div class="bag-filled" data-bag-filled hidden>
           <h2 class="bag-title" data-bag-title>Seus decants</h2>
           <div class="bag-list" data-bag-list></div>
-          <div class="bag-summary-row"><span>Entrega:</span><span>*Grátis em algumas horas</span></div>
+          <div class="bag-summary-row"><span>Entrega:</span><span data-bag-shipping>*Grátis em algumas horas</span></div>
           <div class="bag-summary-row"><span>Valor total:</span><span data-bag-total></span></div>
           <div class="bag-actions">
             <a class="btn btn-outline" href="index.html" data-bag-continue>+ Adicionar mais decants</a>
@@ -308,6 +318,7 @@ function ensureBagOverlay() {
     titleEl: overlay.querySelector("[data-bag-title]"),
     listEl: overlay.querySelector("[data-bag-list]"),
     totalEl: overlay.querySelector("[data-bag-total]"),
+    shippingEl: overlay.querySelector("[data-bag-shipping]"),
     checkoutEl: overlay.querySelector("[data-bag-checkout]"),
   };
 
@@ -414,6 +425,9 @@ function renderBag(recentlyAdded = null) {
 
   bagRefs.listEl.replaceChildren(fragment);
   bagRefs.totalEl.textContent = formatTotalDisplay(summary);
+  if (bagRefs.shippingEl) {
+    bagRefs.shippingEl.textContent = summary.totalPrice < 100 ? "A combinar. Chegará hoje." : "*Grátis. Chegará hoje.";
+  }
   bagRefs.checkoutEl.href = getWhatsAppUrl(items);
   return highlightedEl;
 }
@@ -604,6 +618,35 @@ function initHomePage() {
     if (cardEl) fragment.appendChild(cardEl);
   });
   gridEl.replaceChildren(fragment);
+
+  const homeScrollLinks = document.querySelectorAll(
+    ".header .logo[href='index.html'], .footer a[href='index.html']"
+  );
+  homeScrollLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  const backToTopBtn = document.getElementById("back-to-top");
+  if (backToTopBtn) {
+    const footerEl = document.querySelector(".footer");
+    const toggleBackToTop = () => {
+      backToTopBtn.classList.toggle("is-visible", window.scrollY > 200);
+      if (footerEl) {
+        const overlap = window.innerHeight - footerEl.getBoundingClientRect().top;
+        backToTopBtn.style.bottom = overlap > 0 ? `${overlap + 20}px` : "20px";
+      }
+    };
+    window.addEventListener("scroll", toggleBackToTop, { passive: true });
+    window.addEventListener("resize", toggleBackToTop, { passive: true });
+    toggleBackToTop();
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
 }
 
 /* ---------- Product Detail Page ---------- */
