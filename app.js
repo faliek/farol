@@ -352,6 +352,7 @@ function ensureBagOverlay() {
 
 function createBagItemElement(item, index, product) {
   const price = product.prices[item.size];
+  const productUrl = `produto.html?id=${encodeURIComponent(product.id)}&tam=${encodeURIComponent(item.size)}`;
 
   const el = document.createElement("div");
   el.className = "bag-item";
@@ -360,11 +361,19 @@ function createBagItemElement(item, index, product) {
   placeholder.className = "image-placeholder";
   placeholder.setAttribute("aria-hidden", "true");
 
+  const thumbLink = document.createElement("a");
+  thumbLink.className = "bag-item-thumb";
+  thumbLink.href = productUrl;
+  thumbLink.setAttribute("aria-hidden", "true");
+  thumbLink.tabIndex = -1;
+  thumbLink.appendChild(placeholder);
+
   const body = document.createElement("div");
   body.className = "bag-item-body";
 
-  const nameEl = document.createElement("p");
+  const nameEl = document.createElement("a");
   nameEl.className = "bag-item-name";
+  nameEl.href = productUrl;
   nameEl.dataset.fullText = product.name;
   nameEl.textContent = product.name;
   requestAnimationFrame(() => fitEllipsis(nameEl));
@@ -389,7 +398,7 @@ function createBagItemElement(item, index, product) {
     renderBag();
   });
 
-  el.append(placeholder, body, removeBtn);
+  el.append(thumbLink, body, removeBtn);
   return el;
 }
 

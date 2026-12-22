@@ -485,6 +485,11 @@ main.bag-main {
   padding-top: 8px;
 }
 
+.bag-item-thumb {
+  display: block;
+  flex: none;
+}
+
 .bag-item .image-placeholder {
   flex: none;
   width: 72px;
@@ -497,6 +502,7 @@ main.bag-main {
 }
 
 .bag-item-name {
+  display: block;
   font-size: 16px;
   line-height: 1.28;
   white-space: nowrap;
