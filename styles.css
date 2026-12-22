@@ -568,3 +568,45 @@ main.bag-main {
     margin-left: 91px;
   }
 }
+
+/* Desktop */
+@media (min-width: 481px) {
+  body {
+    overflow-x: clip;
+  }
+
+  .bag-overlay .app {
+    overflow-x: visible;
+  }
+
+  .header {
+    border-bottom: none;
+  }
+
+  .header::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    transform: translateX(-50%);
+    border-bottom: 1px solid var(--border-color);
+    pointer-events: none;
+  }
+
+  .footer {
+    position: relative;
+    border-top: none;
+  }
+
+  .footer::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 100vw;
+    transform: translateX(-50%);
+    border-top: 1px solid var(--border-color);
+    pointer-events: none;
+  }
+}
