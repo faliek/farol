@@ -1,6 +1,8 @@
 // Shared application logic: catalog helpers, cart persistence, bag drawer, WhatsApp checkout, and page initializers.
 const CART_STORAGE_KEY = "farol_cart";
 const LEGACY_CART_STORAGE_KEY = "farol_carrinho";
+const MARQUEE_STORAGE_KEY = "farol_marquee_t0";
+const MARQUEE_DURATION_MS = 48000;
 const CARD_TEXT_MAX_LENGTH = 22;
 const PILLS_PER_ROW = 3;
 
@@ -13,6 +15,42 @@ let bagBackPending = false;
 let bagReopenRequested = false;
 let lastFocusedTrigger = null;
 let savedPageScrollY = 0;
+
+/* ---------- Announcement Marquee Sync ---------- */
+function getMarqueeElapsedMs() {
+  const now = Date.now();
+  let t0 = now;
+  try {
+    const saved = Number(sessionStorage.getItem(MARQUEE_STORAGE_KEY));
+    if (Number.isFinite(saved) && saved > 0 && saved <= now) {
+      t0 = saved;
+    } else {
+      sessionStorage.setItem(MARQUEE_STORAGE_KEY, String(now));
+    }
+  } catch (e) {
+    // Ignore storage errors.
+  }
+  return (now - t0) % MARQUEE_DURATION_MS;
+}
+
+function syncAnnouncementTracks({ seekRunning = false } = {}) {
+  const elapsedMs = getMarqueeElapsedMs();
+  document.documentElement.style.setProperty("--announcement-delay", `-${(elapsedMs / 1000).toFixed(3)}s`);
+  if (!seekRunning) return;
+
+  document.querySelectorAll(".announcement-track").forEach((track) => {
+    const anims = typeof track.getAnimations === "function" ? track.getAnimations() : [];
+    if (anims.length > 0) {
+      anims.forEach((anim) => {
+        anim.currentTime = elapsedMs;
+      });
+    } else {
+      track.style.animation = "none";
+      void track.offsetWidth;
+      track.style.animation = "";
+    }
+  });
+}
 
 /* ---------- Catalog & Formatting Helpers ---------- */
 function hasOwn(obj, key) {
@@ -464,6 +502,7 @@ function showBagOverlay({ focusClose = true } = {}) {
   const highlightTarget = lastAddedItem;
   lastAddedItem = null;
 
+  syncAnnouncementTracks();
   overlay.classList.add("is-open");
   overlay.setAttribute("aria-hidden", "false");
   overlay.inert = false;
@@ -486,6 +525,7 @@ function showBagOverlay({ focusClose = true } = {}) {
 function hideBagOverlay({ restoreFocus = true } = {}) {
   if (!bagOverlay) return;
   const wasOpen = isBagOpen();
+  syncAnnouncementTracks();
   bagOverlay.classList.remove("is-open");
   bagOverlay.setAttribute("aria-hidden", "true");
   bagOverlay.inert = true;
@@ -803,7 +843,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-window.addEventListener("pageshow", () => {
+window.addEventListener("pageshow", (e) => {
   updateBagCounter();
   bagBackPending = false;
   bagReopenRequested = false;
@@ -814,6 +854,9 @@ window.addEventListener("pageshow", () => {
   } else {
     bagHistoryPushed = false;
     hideBagOverlay({ restoreFocus: false });
+  }
+  if (e.persisted) {
+    syncAnnouncementTracks({ seekRunning: true });
   }
 });
 

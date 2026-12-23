@@ -8,9 +8,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=73">
-  <script src="products.js?v=73" defer></script>
-  <script src="app.js?v=73" defer></script>
+  <script>
+    (function () {
+      var k = "farol_marquee_t0", now = Date.now(), t0 = now;
+      try {
+        var s = Number(sessionStorage.getItem(k));
+        if (Number.isFinite(s) && s > 0 && s <= now) t0 = s;
+        else sessionStorage.setItem(k, String(now));
+      } catch (e) {}
+      document.documentElement.style.setProperty("--announcement-delay", "-" + (((now - t0) % 48000) / 1000).toFixed(3) + "s");
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=74">
+  <script src="products.js?v=74" defer></script>
+  <script src="app.js?v=74" defer></script>
 </head>
 <body>
   <div class="app">
