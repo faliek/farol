@@ -658,6 +658,7 @@ function renderCard(entry) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pill";
+    if (size === "Frasco") btn.hidden = true;
     btn.dataset.size = size;
     btn.textContent = size;
     btn.addEventListener("click", () => {
@@ -770,6 +771,7 @@ function initProductPage() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pill";
+    if (size === "Frasco") btn.hidden = true;
     btn.dataset.size = size;
     btn.textContent = size;
     btn.addEventListener("click", () => {
