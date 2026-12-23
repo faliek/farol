@@ -451,7 +451,7 @@ main.bag-main {
 .bag-item {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 16px;
   padding: 0;
 }
 
@@ -488,7 +488,7 @@ main.bag-main {
 }
 
 .bag-item-name + .bag-item-meta {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .bag-item-meta + .bag-item-meta {
