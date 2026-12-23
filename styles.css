@@ -531,7 +531,7 @@ main.bag-main {
 
 .bag-actions {
   margin-top: auto;
-  padding-top: 0;
+  padding-top: 48px;
   margin-bottom: 24px;
   display: flex;
   flex-direction: column;
