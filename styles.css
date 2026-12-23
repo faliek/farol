@@ -388,33 +388,12 @@ main {
 }
 
 /* ---------- Bag Drawer ---------- */
-body.bag-open {
-  overflow: hidden;
-}
-
 .bag-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: var(--black);
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 160ms ease-out,
-    visibility 0s linear 160ms;
+  display: none;
 }
 
 .bag-overlay.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+  display: block;
 }
 
 .bag-overlay .app {
@@ -435,11 +414,6 @@ body.bag-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bag-overlay,
-  .bag-overlay.is-open {
-    transition: none;
-  }
-
   .bag-overlay.is-open .bag-main {
     animation: none;
   }
@@ -527,8 +501,9 @@ main.bag-main {
 
 .bag-item-remove {
   flex: none;
-  font-size: 14px;
-  line-height: 1.28;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-muted);
 }
 

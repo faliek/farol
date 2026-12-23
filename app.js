@@ -9,7 +9,10 @@ let lastAddedItem = null;
 let bagOverlay = null;
 let bagRefs = null;
 let bagHistoryPushed = false;
+let bagBackPending = false;
+let bagReopenRequested = false;
 let lastFocusedTrigger = null;
+let savedPageScrollY = 0;
 
 /* ---------- Catalog & Formatting Helpers ---------- */
 function hasOwn(obj, key) {
@@ -231,13 +234,18 @@ function goToHome() {
     closeBag();
     return;
   }
-  if (bagHistoryPushed) {
+  if (bagHistoryPushed || isBagHistoryEntry()) {
     bagHistoryPushed = false;
+    bagReopenRequested = false;
     hideBagOverlay({ restoreFocus: false });
     location.replace("index.html");
   } else {
     location.href = "index.html";
   }
+}
+
+function isBagHistoryEntry() {
+  return Boolean(history.state && history.state.bag);
 }
 
 function isBagOpen() {
@@ -247,6 +255,7 @@ function isBagOpen() {
 function setBackgroundInert(isInert) {
   const pageApp = document.querySelector("body > .app");
   if (!pageApp) return;
+  pageApp.hidden = isInert;
   pageApp.inert = isInert;
   if (isInert) {
     pageApp.setAttribute("aria-hidden", "true");
@@ -328,6 +337,7 @@ function ensureBagOverlay() {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       if (isOnHome()) {
+        savedPageScrollY = 0;
         closeBag();
         window.scrollTo(0, 0);
       } else {
@@ -391,7 +401,7 @@ function createBagItemElement(item, index, product) {
   const removeBtn = document.createElement("button");
   removeBtn.className = "bag-item-remove";
   removeBtn.type = "button";
-  removeBtn.textContent = "Remover";
+  removeBtn.innerHTML = `<svg width="16" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 3.5H15"/><path d="M5.25 3.5V1H10.75V3.5"/><path d="M3 3.5V15H13V3.5"/><path d="M6.25 6.5V12"/><path d="M9.75 6.5V12"/></svg>`;
   removeBtn.setAttribute("aria-label", `Remover ${product.name} (${item.size}) da sacola`);
   removeBtn.addEventListener("click", () => {
     removeFromCart(index);
@@ -441,42 +451,49 @@ function renderBag(recentlyAdded = null) {
   return highlightedEl;
 }
 
-function showBagOverlay() {
+function showBagOverlay({ focusClose = true } = {}) {
   const overlay = ensureBagOverlay();
   const alreadyOpen = isBagOpen();
-  if (!alreadyOpen && document.activeElement instanceof HTMLElement) {
-    lastFocusedTrigger = document.activeElement;
+  if (!alreadyOpen) {
+    savedPageScrollY = window.scrollY;
+    if (document.activeElement instanceof HTMLElement) {
+      lastFocusedTrigger = document.activeElement;
+    }
   }
 
   const highlightTarget = lastAddedItem;
   lastAddedItem = null;
+
+  overlay.classList.add("is-open");
+  overlay.setAttribute("aria-hidden", "false");
+  overlay.inert = false;
+  setBackgroundInert(true);
+
   const highlightedEl = renderBag(highlightTarget);
 
   if (!alreadyOpen) {
-    overlay.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
   if (highlightedEl) {
     highlightedEl.scrollIntoView({ block: "nearest" });
   }
 
-  overlay.classList.add("is-open");
-  overlay.setAttribute("aria-hidden", "false");
-  overlay.inert = false;
-  document.body.classList.add("bag-open");
-  setBackgroundInert(true);
-
-  if (!alreadyOpen && bagRefs && bagRefs.closeBtn) {
+  if (focusClose && !alreadyOpen && bagRefs && bagRefs.closeBtn) {
     bagRefs.closeBtn.focus({ preventScroll: true });
   }
 }
 
 function hideBagOverlay({ restoreFocus = true } = {}) {
   if (!bagOverlay) return;
+  const wasOpen = isBagOpen();
   bagOverlay.classList.remove("is-open");
   bagOverlay.setAttribute("aria-hidden", "true");
   bagOverlay.inert = true;
-  document.body.classList.remove("bag-open");
   setBackgroundInert(false);
+
+  if (wasOpen) {
+    window.scrollTo(0, savedPageScrollY);
+  }
 
   if (restoreFocus && lastFocusedTrigger && document.contains(lastFocusedTrigger)) {
     lastFocusedTrigger.focus({ preventScroll: true });
@@ -484,23 +501,39 @@ function hideBagOverlay({ restoreFocus = true } = {}) {
   lastFocusedTrigger = null;
 }
 
-function openBag() {
-  const alreadyOpen = isBagOpen();
-  showBagOverlay();
-  if (!alreadyOpen) {
-    try {
-      history.pushState({ bag: true }, "");
-      bagHistoryPushed = true;
-    } catch (e) {
-      bagHistoryPushed = false;
-    }
+function pushBagHistoryEntry() {
+  try {
+    history.pushState({ bag: true }, "");
+    bagHistoryPushed = true;
+  } catch (e) {
+    bagHistoryPushed = false;
   }
 }
 
+function openBag() {
+  const alreadyOpen = isBagOpen();
+  showBagOverlay();
+  if (alreadyOpen) return;
+
+  if (bagBackPending) {
+    // A close is still traversing history; push the entry once it settles.
+    bagReopenRequested = true;
+    return;
+  }
+  if (isBagHistoryEntry()) {
+    // Current entry already represents the bag; never stack a duplicate.
+    bagHistoryPushed = true;
+    return;
+  }
+  pushBagHistoryEntry();
+}
+
 function closeBag() {
+  bagReopenRequested = false;
   hideBagOverlay();
-  if (bagHistoryPushed) {
+  if (bagHistoryPushed && !bagBackPending) {
     bagHistoryPushed = false;
+    bagBackPending = true;
     history.back();
   }
 }
@@ -737,14 +770,31 @@ function initProductPage() {
 }
 
 /* ---------- Global Listeners ---------- */
-window.addEventListener("popstate", (e) => {
-  if (e.state && e.state.bag) {
+window.addEventListener("popstate", () => {
+  const wasClosing = bagBackPending;
+  bagBackPending = false;
+
+  if (isBagHistoryEntry()) {
+    if (wasClosing && !bagReopenRequested) {
+      // Closing landed on a stale duplicate bag entry; keep going back.
+      bagBackPending = true;
+      history.back();
+      return;
+    }
+    bagReopenRequested = false;
     bagHistoryPushed = true;
     showBagOverlay();
-  } else {
-    bagHistoryPushed = false;
-    hideBagOverlay();
+    return;
   }
+
+  bagHistoryPushed = false;
+  if (bagReopenRequested) {
+    bagReopenRequested = false;
+    showBagOverlay();
+    pushBagHistoryEntry();
+    return;
+  }
+  hideBagOverlay();
 });
 
 window.addEventListener("keydown", (e) => {
@@ -755,7 +805,13 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("pageshow", () => {
   updateBagCounter();
-  if (!(history.state && history.state.bag)) {
+  bagBackPending = false;
+  bagReopenRequested = false;
+  if (isBagHistoryEntry()) {
+    // Keep UI in sync with the history entry (e.g. page reloaded without bfcache).
+    bagHistoryPushed = true;
+    if (!isBagOpen()) showBagOverlay({ focusClose: false });
+  } else {
     bagHistoryPushed = false;
     hideBagOverlay({ restoreFocus: false });
   }
