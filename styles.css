@@ -195,11 +195,11 @@ main {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 52px;
-  padding: 14px 16px;
+  min-height: 0;
+  padding: 18px 16px;
   border-radius: 0;
   font-size: 16px;
-  line-height: 1.2;
+  line-height: 1;
   text-align: center;
 }
 
@@ -249,7 +249,7 @@ main {
 
 .card {
   min-width: 0;
-  padding-bottom: 3.8px;
+  padding-bottom: 0;
 }
 
 .card-link {
@@ -264,34 +264,30 @@ main {
 
 .card-name {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 16px;
-  line-height: 1.2;
+  line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-box: none;
-  text-box-trim: none;
+  text-box: trim-both cap alphabetic;
 }
 
 .card-brand {
   display: block;
-  margin-top: 2px;
+  margin-top: 9px;
   font-size: 16px;
-  line-height: 1.2;
+  line-height: 1;
   color: var(--text-muted);
   white-space: nowrap;
-  overflow: hidden;
-  text-box: none;
-  text-box-trim: none;
+  text-box: trim-both cap alphabetic;
 }
 
 .card-divider {
-  margin-top: 10px;
+  margin-top: 12px;
   border-top: 1px solid var(--border-color);
 }
 
 .card-price {
-  margin-top: 14px;
+  margin-top: 16px;
   font-size: 18px;
   line-height: 1.28;
 }
@@ -310,7 +306,7 @@ main {
 .card .pills {
   flex-direction: column;
   flex-wrap: nowrap;
-  margin-top: 16px;
+  margin-top: 14px;
   gap: 4px 2px;
 }
 
@@ -321,7 +317,7 @@ main {
 
 .card-add {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: 20px;
   font-size: 15px;
   line-height: 1.2;
   color: var(--white);
@@ -329,7 +325,7 @@ main {
 
 /* ---------- Product ---------- */
 .product .image-placeholder {
-  margin-top: 32px;
+  margin-top: 0;
   width: 100%;
   aspect-ratio: 362 / 452.5;
 }
@@ -337,36 +333,36 @@ main {
 .product-name {
   margin-top: 14px;
   font-size: 20px;
-  line-height: 1.28;
+  line-height: 1;
 }
 
 .product-brand {
-  margin-top: 10px;
+  margin-top: 11px;
   font-size: 20px;
-  line-height: 1.28;
+  line-height: 1;
   color: var(--text-muted);
 }
 
 .product-divider {
-  margin-top: 20px;
+  margin-top: 18px;
   border-top: 1px solid var(--border-color);
 }
 
 .product-price {
-  margin-top: 24px;
+  margin-top: 20px;
   font-size: 24px;
-  line-height: 1.28;
+  line-height: 1;
 }
 
 .product-yield {
-  margin-top: 13.8px;
+  margin-top: 12px;
   font-size: 16px;
-  line-height: 1.28;
+  line-height: 1;
   color: var(--text-muted);
 }
 
 .product .pills {
-  margin-top: 16px;
+  margin-top: 14px;
   gap: 5px 3px;
 }
 
@@ -376,15 +372,19 @@ main {
 }
 
 .product .btn {
-  margin-top: 32px;
+  margin-top: 26px;
+  min-height: 0;
+  padding: 18px 0;
+  gap: 0;
+  line-height: 1;
 }
 
 .product-back {
   display: inline-block;
-  margin-top: 32px;
+  margin-top: 44px;
   margin-bottom: 48px;
   font-size: 16px;
-  line-height: 1.2;
+  line-height: 1;
 }
 
 /* ---------- Bag Drawer ---------- */
@@ -439,12 +439,12 @@ main.bag-main {
 .bag-title {
   margin-top: 24px;
   font-size: 20px;
-  line-height: 1.28;
+  line-height: 1;
 }
 
 .bag-list {
-  margin-top: 22px;
-  padding-bottom: 10px;
+  margin-top: 40px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -452,11 +452,15 @@ main.bag-main {
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  padding: 10px 0;
+  padding: 0;
 }
 
 .bag-item:first-child {
-  padding-top: 8px;
+  padding-top: 0;
+}
+
+.bag-item + .bag-item {
+  margin-top: 20px;
 }
 
 .bag-item-thumb {
@@ -478,15 +482,13 @@ main.bag-main {
 .bag-item-name {
   display: block;
   font-size: 16px;
-  line-height: 1.28;
+  line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-box: none;
-  text-box-trim: none;
+  text-box: trim-both cap alphabetic;
 }
 
 .bag-item-name + .bag-item-meta {
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
 .bag-item-meta + .bag-item-meta {
@@ -495,7 +497,7 @@ main.bag-main {
 
 .bag-item-meta {
   font-size: 14px;
-  line-height: 1.28;
+  line-height: 1;
   color: var(--text-muted);
 }
 
@@ -510,12 +512,12 @@ main.bag-main {
 .bag-summary-row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0;
   padding: 22px 0;
   align-items: center;
   border-bottom: 1px solid var(--border-color);
   font-size: 16px;
-  line-height: 1.2;
+  line-height: 1;
 }
 
 .bag-summary-row span:last-child {
@@ -529,11 +531,11 @@ main.bag-main {
 
 .bag-actions {
   margin-top: auto;
-  padding-top: 48px;
+  padding-top: 0;
   margin-bottom: 24px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 @media (max-width: 280px) {

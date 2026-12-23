@@ -771,7 +771,7 @@ function initProductPage() {
     btn.type = "button";
     btn.className = "pill";
     btn.dataset.size = size;
-    btn.textContent = size === "Frasco" ? "Frasco original" : size;
+    btn.textContent = size;
     btn.addEventListener("click", () => {
       selectedSize = size;
       updateProductView();
