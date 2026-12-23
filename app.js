@@ -241,7 +241,7 @@ function buildWhatsAppMessage(items = readCart()) {
       if (price === null) {
         return `• ${item.qty}x ${label} - sob consulta`;
       }
-      return `• ${item.qty}x ${label} - ${formatPrice(price)} un.`;
+      return `• ${item.qty}x ${label} - ${formatPrice(price * item.qty)}`;
     })
     .filter(Boolean);
 
