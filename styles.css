@@ -325,7 +325,7 @@ main {
 
 /* ---------- Product ---------- */
 .product .image-placeholder {
-  margin-top: 0;
+  margin-top: 32px;
   width: 100%;
   aspect-ratio: 362 / 452.5;
 }
